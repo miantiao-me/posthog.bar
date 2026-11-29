@@ -4,6 +4,10 @@ English | [简体中文](README.zh-CN.md)
 
 Track [PostHog](https://posthog.com/) product analytics, live active users, events, and top pages right from your menu bar, notch, and desktop widgets in [Metrix.Bar](https://metrix.bar/).
 
+|                                   Light                                    |                                   Dark                                   |
+| :------------------------------------------------------------------------: | :----------------------------------------------------------------------: |
+| <img alt="PostHog dashboard light theme" src="docs/overview-light.webp" /> | <img alt="PostHog dashboard dark theme" src="docs/overview-dark.webp" /> |
+
 ## What You Can Do
 
 - **Keep live users in your menu bar and notch**: See users active in the last 5 minutes at a glance, expand the notch for headline metrics and trend bars, or open the panel and refresh from the tray menu.
