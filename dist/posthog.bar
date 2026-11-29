@@ -1,0 +1,1861 @@
+<bar protocol-version="0" min-app-version="0.3.0"
+     widget="true"
+     notch="true"
+     category="analytics"
+     version="1.3.0"
+     icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2052%2028%22%20width%3D%2252%22%20height%3D%2228%22%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M.87%2019.13a.5.5%200%200%200-.87.34v5.94a2.6%202.6%200%200%200%202.59%202.58H7.8a.5.5%200%200%200%20.37-.84zM.86%208.4c-.3-.32-.86-.1-.86.36v6.73q0%20.2.13.34l8.81%209.68%201.8%202.06v-8.82zM4.59.82A2.67%202.67%200%200%200%200%202.68v1.93q0%20.4.27.69l10.47%2010.95v-9.1z%22%2F%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M11.36%2028h7.08a.5.5%200%200%200%20.36-.85l-8.05-8.4v8.8l.23.28q.16.17.38.17m-.61-11.76%208.84%209.25%202.1%202.33q.1.11.27.14V18.7L10.75%207.15zm0-13.7v1.41a2%202%200%200%200%20.55%201.28L21.96%2016.2V7.65L15.32.8a2.67%202.67%200%200%200-4.57%201.71z%22%2F%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M22.06%2028h7.76a.5.5%200%200%200%20.36-.86l-8.22-8.45v9.27l.09.02zM31%2025.49l1.13%201.14c.32.31.85.09.85-.35v-7.3l-.49-.51L21.96%207.64v8.55zM22.52%205.73l9.62%209.89c.3.32.86.1.86-.35V7.46L26.56.82a2.67%202.67%200%200%200-4.59%201.84v1.7c0%20.51.2%201%20.57%201.37z%22%2F%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22m50%2023.34-.35-.05A4.5%204.5%200%200%201%2047%2021.97L35.56%2010.1c-.3-.33-.86-.1-.86.35V27.5c0%20.27.22.5.5.5h13.78c1.48%200%202.67-1.2%202.67-2.67v-.1a1.9%201.9%200%200%200-1.67-1.89zm-10.81.2a1.8%201.8%200%201%201%200-3.58%201.8%201.8%200%200%201%200%203.58%22%2F%3E%3C%2Fsvg%3E"
+     description="Track product analytics and events with PostHog."
+     license="Apache-2.0"
+     homepage="https://github.com/miantiao-me/posthog.bar"
+     id="posthog"
+     title="PostHog"
+     refresh="5m"
+     material="glass">
+
+  <locale lang="zh-Hans" description="使用 PostHog 跟踪产品分析与事件数据。" />
+  <locale lang="zh-Hant" description="使用 PostHog 追蹤產品分析與事件資料。" />
+  <locale lang="ja" description="PostHog でプロダクト分析とイベントを追跡します。" />
+  <locale lang="ko" description="PostHog로 제품 분석과 이벤트를 추적합니다." />
+
+  <permissions>
+    <network origin="{{ inputs.host }}" />
+    <network origin="https://esm.sh" />
+  </permissions>
+
+  <inputs>
+    <input name="host"
+           type="string"
+           label="Host"
+           default="https://us.posthog.com"
+           required="true"
+           help="`https://us.posthog.com`, `https://eu.posthog.com`, or your self-hosted URL.">
+      <locale lang="zh-Hans" label="主机地址" help="`https://us.posthog.com`、`https://eu.posthog.com` 或自托管 URL。" />
+      <locale lang="zh-Hant" label="主機位址" help="`https://us.posthog.com`、`https://eu.posthog.com` 或自行架設的 URL。" />
+      <locale lang="ja" label="ホスト" help="`https://us.posthog.com`、`https://eu.posthog.com`、またはセルフホストの URL。" />
+      <locale lang="ko" label="호스트" help="`https://us.posthog.com`, `https://eu.posthog.com` 또는 자체 호스팅 URL입니다." />
+    </input>
+    <input name="projectId"
+           type="string"
+           label="Project ID"
+           required="true"
+           help="Numeric ID from Project Settings → [Variables](https://us.posthog.com/settings/project#variables).">
+      <locale lang="zh-Hans" label="项目 ID" help="Project Settings → [Variables](https://us.posthog.com/settings/project#variables) 中的数字 ID。" />
+      <locale lang="zh-Hant" label="專案 ID" help="Project Settings → [Variables](https://us.posthog.com/settings/project#variables) 中的數字 ID。" />
+      <locale lang="ja" label="プロジェクト ID" help="Project Settings → [Variables](https://us.posthog.com/settings/project#variables) にある数値 ID。" />
+      <locale lang="ko" label="프로젝트 ID" help="Project Settings → [Variables](https://us.posthog.com/settings/project#variables)에 있는 숫자 ID입니다." />
+    </input>
+    <input name="apiKey"
+           type="secret"
+           label="Personal API Key"
+           required="true"
+           help="Create one in [User Settings → Personal API keys](https://us.posthog.com/settings/user-api-keys) with the `query` read permission.">
+      <locale lang="zh-Hans" label="个人 API 密钥" help="在 [User Settings → Personal API keys](https://us.posthog.com/settings/user-api-keys) 中创建密钥，并授予 `query` 读取权限。" />
+      <locale lang="zh-Hant" label="個人 API 金鑰" help="在 [User Settings → Personal API keys](https://us.posthog.com/settings/user-api-keys) 中建立金鑰，並授予 `query` 讀取權限。" />
+      <locale lang="ja" label="個人 API キー" help="[User Settings → Personal API keys](https://us.posthog.com/settings/user-api-keys) で、`query` の読み取り権限を持つキーを作成してください。" />
+      <locale lang="ko" label="개인 API 키" help="[User Settings → Personal API keys](https://us.posthog.com/settings/user-api-keys)에서 `query` 읽기 권한이 있는 키를 만드세요." />
+    </input>
+  </inputs>
+
+  <docs><![CDATA[Requires a PostHog personal API key with query read permission and your numeric Project ID. Create a key in User Settings → Personal API keys, find your Project ID in Project Settings → Variables, and choose your Host region (US, EU, or self-hosted origin).]]>
+    <locale lang="zh-Hans"><![CDATA[需要具有 query 读取权限的 PostHog 个人 API 密钥及数字形式的项目 ID。请在 User Settings → Personal API keys 创建密钥，在 Project Settings → Variables 查看项目 ID，并在“主机地址”中选择所在区域（美国、欧盟或自托管源地址）。]]></locale>
+    <locale lang="zh-Hant"><![CDATA[需要具有 query 讀取權限的 PostHog 個人 API 金鑰及數字形式的專案 ID。請在 User Settings → Personal API keys 建立金鑰，在 Project Settings → Variables 查看專案 ID，並在「主機位址」中選擇所在區域（美國、歐盟或自行架設的來源網址）。]]></locale>
+    <locale lang="ja"><![CDATA[query の読み取り権限を持つ PostHog の個人 API キーと数値のプロジェクト ID が必要です。User Settings → Personal API keys でキーを作成し、Project Settings → Variables でプロジェクト ID を確認のうえ、「ホスト」でリージョン（US、EU、またはセルフホストのオリジン）を選択してください。]]></locale>
+    <locale lang="ko"><![CDATA[query 읽기 권한이 있는 PostHog 개인 API 키와 숫자 형식의 프로젝트 ID가 필요합니다. User Settings → Personal API keys에서 키를 만들고 Project Settings → Variables에서 프로젝트 ID를 확인한 뒤, "호스트"에서 리전(US, EU 또는 자체 호스팅 오리진)을 선택하세요.]]></locale>
+  </docs>
+
+  <script apis="app localStorage notification shell"><![CDATA[
+import { batch, computed, signal } from "https://esm.sh/@preact/signals@2.11.3?deps=preact@11.0.1,@preact/signals-core@1.14.4";
+import { h, options, render as render$1 } from "https://esm.sh/preact@11.0.1";
+import undom from "https://esm.sh/undom@0.4.0";
+// src/i18n.ts
+var STRINGS = {
+	"zh-Hans": {
+		Above: "高于",
+		"Above {threshold} in project {project}.": "项目 {project} 超过 {threshold}。",
+		"Add the host, project ID and a personal API key with query read access in this dashboard's inputs.": "请在此看板的输入项中填写主机、项目 ID 和具有查询读取权限的个人 API 密钥。",
+		"Connect to PostHog": "连接 PostHog",
+		"Couldn't load stats": "无法加载统计数据",
+		Count: "次数",
+		Direct: "直接访问",
+		"Enter a non-negative whole number.": "请输入非负整数。",
+		Events: "事件",
+		"Events per user": "人均事件",
+		"Invalid PostHog response.": "PostHog 响应无效。",
+		"Live user alerts": "实时用户提醒",
+		"Loading PostHog…": "正在加载 PostHog…",
+		"Loading statistics…": "正在加载统计数据…",
+		Notifications: "通知",
+		"Notify once when live users rise above the threshold": "实时用户超过阈值时通知一次",
+		"Open PostHog": "打开 PostHog",
+		"Open PostHog to configure your account.": "打开 PostHog 看板以配置账户。",
+		"Open in PostHog": "在 PostHog 中打开",
+		Pages: "页面",
+		Pageviews: "页面浏览量",
+		"PostHog rate limit reached. Try again later.": "已达到 PostHog 速率限制，请稍后重试。",
+		"PostHog request failed: HTTP {status}": "PostHog 请求失败：HTTP {status}",
+		"Project not found. Check the host and project ID.": "找不到项目，请检查主机和项目 ID。",
+		"Project {id}": "项目 {id}",
+		Range: "时间范围",
+		Referrers: "引荐来源",
+		Refresh: "刷新",
+		Save: "保存",
+		Sessions: "会话",
+		Settings: "设置",
+		"The API key needs query read access to this project.": "API 密钥需要此项目的查询读取权限。",
+		"The personal API key was rejected.": "个人 API 密钥被拒绝。",
+		"The request timed out.": "请求超时。",
+		"Top pages": "热门页面",
+		"Try again": "重试",
+		Unknown: "未知",
+		"User threshold": "用户阈值",
+		Users: "用户",
+		"Users and pageviews by day": "按天统计的用户和页面浏览量",
+		"Users and pageviews by hour": "按小时统计的用户和页面浏览量",
+		Views: "浏览量",
+		"Views per session": "每次会话浏览量",
+		"down {p}": "下降 {p}",
+		new: "新增",
+		"up {p}": "上升 {p}",
+		"{n} online": "{n} 人在线",
+		"{n} user in the last 5 minutes": "过去 5 分钟内 {n} 位用户",
+		"{n} user online": "{n} 位用户在线",
+		"{n} users in the last 5 minutes": "过去 5 分钟内 {n} 位用户",
+		"{n} users online": "{n} 位用户在线"
+	},
+	"zh-Hant": {
+		Above: "高於",
+		"Above {threshold} in project {project}.": "專案 {project} 超過 {threshold}。",
+		"Add the host, project ID and a personal API key with query read access in this dashboard's inputs.": "請在此看板的輸入項中填寫主機、專案 ID 和具有查詢讀取權限的個人 API 金鑰。",
+		"Connect to PostHog": "連接 PostHog",
+		"Couldn't load stats": "無法載入統計資料",
+		Count: "次數",
+		Direct: "直接造訪",
+		"Enter a non-negative whole number.": "請輸入非負整數。",
+		Events: "事件",
+		"Events per user": "每位使用者事件數",
+		"Invalid PostHog response.": "PostHog 回應無效。",
+		"Live user alerts": "即時使用者提醒",
+		"Loading PostHog…": "正在載入 PostHog…",
+		"Loading statistics…": "正在載入統計資料…",
+		Notifications: "通知",
+		"Notify once when live users rise above the threshold": "即時使用者超過門檻時通知一次",
+		"Open PostHog": "開啟 PostHog",
+		"Open PostHog to configure your account.": "開啟 PostHog 看板以設定帳號。",
+		"Open in PostHog": "在 PostHog 中開啟",
+		Pages: "頁面",
+		Pageviews: "頁面瀏覽量",
+		"PostHog rate limit reached. Try again later.": "已達到 PostHog 速率限制，請稍後再試。",
+		"PostHog request failed: HTTP {status}": "PostHog 請求失敗：HTTP {status}",
+		"Project not found. Check the host and project ID.": "找不到專案，請檢查主機和專案 ID。",
+		"Project {id}": "專案 {id}",
+		Range: "時間範圍",
+		Referrers: "參照來源",
+		Refresh: "重新整理",
+		Save: "儲存",
+		Sessions: "工作階段",
+		Settings: "設定",
+		"The API key needs query read access to this project.": "API 金鑰需要此專案的查詢讀取權限。",
+		"The personal API key was rejected.": "個人 API 金鑰遭拒。",
+		"The request timed out.": "請求逾時。",
+		"Top pages": "熱門頁面",
+		"Try again": "重試",
+		Unknown: "未知",
+		"User threshold": "使用者門檻",
+		Users: "使用者",
+		"Users and pageviews by day": "按天統計的使用者和頁面瀏覽量",
+		"Users and pageviews by hour": "按小時統計的使用者和頁面瀏覽量",
+		Views: "瀏覽量",
+		"Views per session": "每個工作階段瀏覽量",
+		"down {p}": "下降 {p}",
+		new: "新增",
+		"up {p}": "上升 {p}",
+		"{n} online": "{n} 人在線",
+		"{n} user in the last 5 minutes": "過去 5 分鐘內 {n} 位使用者",
+		"{n} user online": "{n} 位使用者在線",
+		"{n} users in the last 5 minutes": "過去 5 分鐘內 {n} 位使用者",
+		"{n} users online": "{n} 位使用者在線"
+	},
+	ja: {
+		Above: "しきい値",
+		"Above {threshold} in project {project}.": "プロジェクト {project} で {threshold} を超えました。",
+		"Add the host, project ID and a personal API key with query read access in this dashboard's inputs.": "このダッシュボードの入力項目に、ホスト、プロジェクト ID、クエリ読み取り権限のある個人 API キーを追加してください。",
+		"Connect to PostHog": "PostHog に接続",
+		"Couldn't load stats": "統計を読み込めません",
+		Count: "回数",
+		Direct: "直接",
+		"Enter a non-negative whole number.": "0 以上の整数を入力してください。",
+		Events: "イベント",
+		"Events per user": "ユーザーあたりのイベント",
+		"Invalid PostHog response.": "PostHog の応答が無効です。",
+		"Live user alerts": "リアルタイムユーザーの通知",
+		"Loading PostHog…": "PostHog を読み込み中…",
+		"Loading statistics…": "統計を読み込み中…",
+		Notifications: "通知",
+		"Notify once when live users rise above the threshold": "リアルタイムユーザーがしきい値を超えたら一度通知",
+		"Open PostHog": "PostHog を開く",
+		"Open PostHog to configure your account.": "PostHog を開いてアカウントを設定してください。",
+		"Open in PostHog": "PostHog で開く",
+		Pages: "ページ",
+		Pageviews: "ページビュー",
+		"PostHog rate limit reached. Try again later.": "PostHog のレート制限に達しました。しばらくしてから再試行してください。",
+		"PostHog request failed: HTTP {status}": "PostHog のリクエストに失敗しました：HTTP {status}",
+		"Project not found. Check the host and project ID.": "プロジェクトが見つかりません。ホストとプロジェクト ID を確認してください。",
+		"Project {id}": "プロジェクト {id}",
+		Range: "期間",
+		Referrers: "参照元",
+		Refresh: "更新",
+		Save: "保存",
+		Sessions: "セッション",
+		Settings: "設定",
+		"The API key needs query read access to this project.": "API キーにはこのプロジェクトのクエリ読み取り権限が必要です。",
+		"The personal API key was rejected.": "個人 API キーが拒否されました。",
+		"The request timed out.": "リクエストがタイムアウトしました。",
+		"Top pages": "上位のページ",
+		"Try again": "再試行",
+		Unknown: "不明",
+		"User threshold": "ユーザーのしきい値",
+		Users: "ユーザー",
+		"Users and pageviews by day": "日ごとのユーザーとページビュー",
+		"Users and pageviews by hour": "時間ごとのユーザーとページビュー",
+		Views: "表示回数",
+		"Views per session": "セッションあたりの表示回数",
+		"down {p}": "{p} 減少",
+		new: "新規",
+		"up {p}": "{p} 増加",
+		"{n} online": "{n} 人がオンライン",
+		"{n} user in the last 5 minutes": "過去 5 分間に {n} 人のユーザー",
+		"{n} user online": "{n} 人のユーザーがオンライン",
+		"{n} users in the last 5 minutes": "過去 5 分間に {n} 人のユーザー",
+		"{n} users online": "{n} 人のユーザーがオンライン"
+	},
+	ko: {
+		Above: "기준",
+		"Above {threshold} in project {project}.": "프로젝트 {project}에서 {threshold}을(를) 넘었습니다.",
+		"Add the host, project ID and a personal API key with query read access in this dashboard's inputs.": "이 대시보드의 입력 항목에 호스트, 프로젝트 ID, 쿼리 읽기 권한이 있는 개인 API 키를 추가하세요.",
+		"Connect to PostHog": "PostHog 연결",
+		"Couldn't load stats": "통계를 불러올 수 없습니다",
+		Count: "횟수",
+		Direct: "직접",
+		"Enter a non-negative whole number.": "0 이상의 정수를 입력하세요.",
+		Events: "이벤트",
+		"Events per user": "사용자당 이벤트",
+		"Invalid PostHog response.": "PostHog 응답이 올바르지 않습니다.",
+		"Live user alerts": "실시간 사용자 알림",
+		"Loading PostHog…": "PostHog를 불러오는 중…",
+		"Loading statistics…": "통계를 불러오는 중…",
+		Notifications: "알림",
+		"Notify once when live users rise above the threshold": "실시간 사용자가 기준을 넘으면 한 번 알림",
+		"Open PostHog": "PostHog 열기",
+		"Open PostHog to configure your account.": "PostHog를 열어 계정을 설정하세요.",
+		"Open in PostHog": "PostHog에서 열기",
+		Pages: "페이지",
+		Pageviews: "페이지뷰",
+		"PostHog rate limit reached. Try again later.": "PostHog 요청 한도에 도달했습니다. 나중에 다시 시도하세요.",
+		"PostHog request failed: HTTP {status}": "PostHog 요청 실패: HTTP {status}",
+		"Project not found. Check the host and project ID.": "프로젝트를 찾을 수 없습니다. 호스트와 프로젝트 ID를 확인하세요.",
+		"Project {id}": "프로젝트 {id}",
+		Range: "기간",
+		Referrers: "리퍼러",
+		Refresh: "새로 고침",
+		Save: "저장",
+		Sessions: "세션",
+		Settings: "설정",
+		"The API key needs query read access to this project.": "API 키에 이 프로젝트의 쿼리 읽기 권한이 필요합니다.",
+		"The personal API key was rejected.": "개인 API 키가 거부되었습니다.",
+		"The request timed out.": "요청 시간이 초과되었습니다.",
+		"Top pages": "인기 페이지",
+		"Try again": "다시 시도",
+		Unknown: "알 수 없음",
+		"User threshold": "사용자 기준",
+		Users: "사용자",
+		"Users and pageviews by day": "일별 사용자 및 페이지뷰",
+		"Users and pageviews by hour": "시간별 사용자 및 페이지뷰",
+		Views: "조회수",
+		"Views per session": "세션당 조회수",
+		"down {p}": "{p} 감소",
+		new: "신규",
+		"up {p}": "{p} 증가",
+		"{n} online": "{n}명 온라인",
+		"{n} user in the last 5 minutes": "최근 5분 동안 사용자 {n}명",
+		"{n} user online": "사용자 {n}명 온라인",
+		"{n} users in the last 5 minutes": "최근 5분 동안 사용자 {n}명",
+		"{n} users online": "사용자 {n}명 온라인"
+	}
+};
+function matchLocale(tag) {
+	const lower = tag.trim().toLowerCase().replaceAll("_", "-");
+	if (/^zh-(hant|tw|hk|mo)(?:-|$)/.test(lower)) return "zh-Hant";
+	if (/^zh(?:-|$)/.test(lower)) return "zh-Hans";
+	if (/^ja(?:-|$)/.test(lower)) return "ja";
+	if (/^ko(?:-|$)/.test(lower)) return "ko";
+	if (/^en(?:-|$)/.test(lower)) return "en";
+	return null;
+}
+function detectLanguage() {
+	if (typeof navigator === "undefined") return "en";
+	const tags = Array.isArray(navigator.languages) ? navigator.languages : typeof navigator.language === "string" ? [navigator.language] : [];
+	for (const tag of tags) {
+		const matched = matchLocale(String(tag));
+		if (matched) return matched;
+	}
+	return "en";
+}
+var currentLocale = signal(detectLanguage());
+async function initLocale() {
+	let next = null;
+	if (typeof $metrix !== "undefined" && await $metrix.caniuse?.("app.locale")) {
+		const raw = await $metrix.system?.("app.locale");
+		if (raw) next = matchLocale(raw) ?? "en";
+	}
+	if (!next) next = detectLanguage();
+	if (next !== currentLocale.value) {
+		currentLocale.value = next;
+		if (typeof $metrix !== "undefined") $metrix.invalidate();
+	}
+}
+function tr(source) {
+	const lang = currentLocale.value;
+	if (lang === "en") return source;
+	return STRINGS[lang][source] ?? source;
+}
+function fill(template, values) {
+	return template.replace(/\{(\w+)\}/g, (_, key) => values[key] === void 0 ? "" : String(values[key]));
+}
+// src/format.ts
+var SPANS = [
+	{
+		label: "24H",
+		hours: true,
+		n: 24
+	},
+	{
+		label: "7D",
+		hours: false,
+		n: 7
+	},
+	{
+		label: "30D",
+		hours: false,
+		n: 30
+	},
+	{
+		label: "90D",
+		hours: false,
+		n: 90
+	}
+];
+function count(value) {
+	const v = Math.round(Number(value) || 0);
+	const a = Math.abs(v);
+	const short = (x) => {
+		if (Math.abs(x) >= 100) return String(Math.floor(x));
+		return (Math.floor(x * 10) / 10).toFixed(1).replace(/\.0$/, "");
+	};
+	if (a < 1e4) return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+	if (a < 1e6) return `${short(v / 1e3)}k`;
+	if (a < 1e9) return `${short(v / 1e6)}M`;
+	return `${short(v / 1e9)}B`;
+}
+function percent(fraction) {
+	const p = Math.abs(fraction * 100);
+	if (p >= 10 || p === 0) return `${Math.round(p)}%`;
+	if (p >= .1) {
+		const s = p.toFixed(1);
+		return `${s.endsWith(".0") ? s.slice(0, -2) : s}%`;
+	}
+	return "<0.1%";
+}
+function change(cur, prev) {
+	if (prev === 0 || Number.isNaN(prev)) return [0, false];
+	return [(cur - prev) / prev, true];
+}
+function formatReferrer(raw) {
+	return raw === "" || raw === "$direct" ? tr("Direct") : raw.replace(/^www\./, "");
+}
+function spanWindow(sp, now) {
+	const from = new Date(now);
+	const buckets = [];
+	if (sp.hours) {
+		from.setMinutes(0, 0, 0);
+		from.setHours(from.getHours() - (sp.n - 1));
+	} else {
+		from.setHours(0, 0, 0, 0);
+		from.setDate(from.getDate() - (sp.n - 1));
+	}
+	for (let i = 0; i < sp.n; i++) {
+		const bucket = new Date(from);
+		if (sp.hours) bucket.setHours(from.getHours() + i);
+		else bucket.setDate(from.getDate() + i);
+		buckets.push(bucket);
+	}
+	return [
+		from.getTime(),
+		now.getTime(),
+		buckets
+	];
+}
+function parseTime(raw) {
+	if (raw == null) return null;
+	if (typeof raw === "number") return new Date(raw);
+	const s = String(raw).trim();
+	const parsed = new Date(s);
+	if (!Number.isNaN(parsed.getTime()) && (s.includes("T") || s.includes("Z"))) return parsed;
+	const wall = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+	if (wall) return new Date(+wall[1], +wall[2] - 1, +wall[3], +wall[4], +wall[5], +(wall[6] || 0));
+	const dateOnly = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+	if (dateOnly) return new Date(+dateOnly[1], +dateOnly[2] - 1, +dateOnly[3]);
+	return null;
+}
+function bucketize(points, buckets, hours) {
+	const out = Array.from({ length: buckets.length }, () => 0);
+	const key = (d) => hours ? `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}-${d.getHours()}` : `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+	const idx = new Map(buckets.map((bucket, i) => [key(bucket), i]));
+	for (const point of points ?? []) {
+		const time = parseTime(point.x);
+		if (!time) continue;
+		const i = idx.get(key(time));
+		if (i !== void 0) out[i] += Number(point.y) || 0;
+	}
+	return out;
+}
+// src/state.ts
+var EMPTY_COUNTERS = {
+	users: 0,
+	sessions: 0,
+	pageviews: 0,
+	events: 0
+};
+function loadConfig() {
+	const base = {
+		range: 0,
+		notifyEnabled: false,
+		notifyThreshold: 100
+	};
+	try {
+		const parsed = JSON.parse(localStorage.getItem("posthog.cfg") || "{}");
+		Object.assign(base, parsed);
+	} catch {}
+	base.range = Math.min(Math.max(base.range | 0, 0), SPANS.length - 1);
+	base.notifyEnabled = base.notifyEnabled === true;
+	if (!Number.isSafeInteger(base.notifyThreshold) || base.notifyThreshold < 0) base.notifyThreshold = 100;
+	return base;
+}
+var cfg = signal(loadConfig());
+var alertLatched = false;
+var notifyDraft = signal(String(cfg.value.notifyThreshold));
+var notifyError = signal("");
+function patchCfg(patch) {
+	const old = cfg.value;
+	const next = {
+		...old,
+		...patch
+	};
+	if (old.notifyEnabled !== next.notifyEnabled || old.notifyThreshold !== next.notifyThreshold) alertLatched = false;
+	cfg.value = next;
+	try {
+		localStorage.setItem("posthog.cfg", JSON.stringify(next));
+	} catch {}
+}
+function saveThreshold(value = notifyDraft.value) {
+	notifyDraft.value = String(value);
+	const n = Number(notifyDraft.value);
+	if (!notifyDraft.value.trim() || !Number.isSafeInteger(n) || n < 0) {
+		notifyError.value = "Enter a non-negative whole number.";
+		return;
+	}
+	notifyError.value = "";
+	if (n !== cfg.value.notifyThreshold) patchCfg({ notifyThreshold: n });
+}
+function optionalSecret(name) {
+	try {
+		return $metrix.secret(name) || "";
+	} catch {
+		return "";
+	}
+}
+function emptySite() {
+	return {
+		cur: { ...EMPTY_COUNTERS },
+		prev: { ...EMPTY_COUNTERS },
+		views: [],
+		users: [],
+		live: null,
+		events: null,
+		pages: null,
+		referrers: null,
+		loaded: false,
+		statsAvailable: false,
+		seriesAvailable: false,
+		err: ""
+	};
+}
+var session = {
+	key: null,
+	base: "",
+	project: "",
+	apiKey: ""
+};
+var site = signal(emptySite());
+var page = signal("settings");
+var loading = signal(0);
+var loadedAt = signal(0);
+var buckets = signal([]);
+var gen = 0;
+var controller = null;
+var rangeCache = /* @__PURE__ */ new Map();
+var configured = () => Boolean(session.base && session.project && session.apiKey);
+var sessionProject = () => session.project;
+var dashboardURL = () => configured() ? `${session.base}/project/${encodeURIComponent(session.project)}` : "";
+function showSettings() {
+	page.value = "settings";
+}
+function back() {
+	page.value = "site";
+}
+function initEndpoints(env) {
+	const inputs = env?.inputs ?? {};
+	const rawHost = inputs.host;
+	const rawProject = inputs.projectId;
+	const base = (typeof rawHost === "string" ? rawHost : "").trim().replace(/\/+$/, "");
+	const project = typeof rawProject === "string" || typeof rawProject === "number" ? String(rawProject).trim() : "";
+	const apiKey = optionalSecret("apiKey").trim();
+	const key = `${base}\n${project}\n${apiKey}`;
+	if (key === session.key) return;
+	session = {
+		key,
+		base,
+		project,
+		apiKey
+	};
+	gen++;
+	if (controller) controller.abort();
+	controller = null;
+	rangeCache.clear();
+	alertLatched = false;
+	batch(() => {
+		site.value = emptySite();
+		loadedAt.value = 0;
+		loading.value = 0;
+		page.value = configured() ? "site" : "settings";
+	});
+}
+function redact(msg, secret) {
+	const text = String(msg);
+	return (secret ? text.split(secret).join("•••") : text).slice(0, 200);
+}
+function httpError(status, body) {
+	if (status === 401) return tr("The personal API key was rejected.");
+	if (status === 403) return tr("The API key needs query read access to this project.");
+	if (status === 404) return tr("Project not found. Check the host and project ID.");
+	if (status === 429) return tr("PostHog rate limit reached. Try again later.");
+	try {
+		const parsed = JSON.parse(body);
+		if (parsed.detail) return redact(parsed.detail, session.apiKey);
+	} catch {}
+	return fill(tr("PostHog request failed: HTTP {status}"), { status });
+}
+async function hogql(name, sql, signal) {
+	const res = await fetch(`${session.base}/api/projects/${encodeURIComponent(session.project)}/query/`, {
+		method: "POST",
+		headers: {
+			Authorization: `Bearer ${session.apiKey}`,
+			"Content-Type": "application/json"
+		},
+		body: JSON.stringify({
+			query: {
+				kind: "HogQLQuery",
+				query: sql
+			},
+			name: `metrixbar ${name}`
+		}),
+		signal
+	});
+	const text = await res.text();
+	if (!res.ok) throw new Error(httpError(res.status, text));
+	let data;
+	try {
+		data = JSON.parse(text);
+	} catch {
+		throw new Error(tr("Invalid PostHog response."));
+	}
+	if (!data || typeof data !== "object" || !Array.isArray(data.results)) throw new Error(tr("Invalid PostHog response."));
+	return data.results;
+}
+var at = (ms) => `fromUnixTimestamp(${Math.floor(ms / 1e3)})`;
+var num = (value) => {
+	const n = Number(value);
+	return Number.isFinite(n) ? n : 0;
+};
+function metric(value) {
+	if (typeof value !== "number" && typeof value !== "string" || String(value).trim() === "" || !Number.isFinite(Number(value)) || Number(value) < 0) throw new Error(tr("Invalid PostHog response."));
+	return Number(value);
+}
+var pick = (cond) => `uniqIf(person_id, ${cond}), uniqIf($session_id, ${cond}), countIf(event = '$pageview' AND ${cond}), countIf(${cond})`;
+async function totals(from, now, signal) {
+	const cur = `timestamp >= ${at(from)}`;
+	const prev = `timestamp < ${at(from)}`;
+	const rows = await hogql("totals", `SELECT ${pick(cur)}, ${pick(prev)}, uniqIf(person_id, timestamp >= ${at(now - 3e5)}) FROM events WHERE timestamp >= ${at(from - (now - from))} AND timestamp <= ${at(now)}`, signal);
+	if (!Array.isArray(rows[0]) || rows[0].length < 9) throw new Error(tr("Invalid PostHog response."));
+	const r = rows[0].map(metric);
+	const stats = (offset) => ({
+		users: r[offset] || 0,
+		sessions: r[offset + 1] || 0,
+		pageviews: r[offset + 2] || 0,
+		events: r[offset + 3] || 0
+	});
+	return {
+		cur: stats(0),
+		prev: stats(4),
+		live: r[8] || 0
+	};
+}
+async function liveCount(signal) {
+	const rows = await hogql("live", `SELECT uniq(person_id) FROM events WHERE timestamp >= ${at(Date.now() - 3e5)}`, signal);
+	return metric(Array.isArray(rows[0]) ? rows[0][0] : void 0);
+}
+async function series(sp, from, now, signal) {
+	const zone = ($metrix.timeZone || "UTC").replace(/'/g, "\\'");
+	return (await hogql("series", `SELECT toUnixTimestamp(${sp.hours ? "toStartOfHour" : "toStartOfDay"}(toTimeZone(timestamp, '${zone}'))) AS b, uniq(person_id), countIf(event = '$pageview') FROM events WHERE timestamp >= ${at(from)} AND timestamp <= ${at(now)} GROUP BY b ORDER BY b LIMIT 1000`, signal)).map((row) => ({
+		x: metric(row[0]) * 1e3,
+		users: metric(row[1]),
+		views: metric(row[2])
+	}));
+}
+async function top(name, expr, metricExpr, where, from, now, signal) {
+	return (await hogql(name, `SELECT ${expr} AS k, ${metricExpr} AS n FROM events WHERE ${where}timestamp >= ${at(from)} AND timestamp <= ${at(now)} GROUP BY k ORDER BY n DESC LIMIT 6`, signal)).map((row) => ({
+		x: typeof row[0] === "string" || typeof row[0] === "number" ? String(row[0]) : "",
+		y: num(row[1])
+	}));
+}
+function patchSite(patch) {
+	site.value = {
+		...site.value,
+		...patch
+	};
+}
+var stale = () => loadedAt.value === 0 || Date.now() - loadedAt.value > 6e4;
+function launch(task) {
+	Promise.resolve(task).catch(() => {});
+}
+function launchRefresh() {
+	launch(refresh());
+}
+function launchRefreshLive() {
+	launch(refreshLive());
+}
+function evaluateAlert(n) {
+	if (!cfg.value.notifyEnabled) return;
+	if (n <= cfg.value.notifyThreshold) {
+		alertLatched = false;
+		return;
+	}
+	if (alertLatched) return;
+	alertLatched = true;
+	if (typeof Notification !== "function") return;
+	const body = fill(tr("Above {threshold} in project {project}."), {
+		threshold: cfg.value.notifyThreshold,
+		project: session.project
+	});
+	try {
+		new Notification(`PostHog · ${fill(tr("{n} online"), { n })}`, {
+			body,
+			tag: "live-visitors",
+			silent: true
+		});
+	} catch {}
+}
+async function refresh() {
+	if (!configured()) return;
+	if (controller) controller.abort();
+	const ctl = new AbortController();
+	controller = ctl;
+	const timer = setTimeout(() => ctl.abort(new Error(tr("The request timed out."))), 2e4);
+	const currentGen = ++gen;
+	const sp = SPANS[cfg.value.range];
+	const now = Date.now();
+	const [from, , bks] = spanWindow(sp, new Date(now));
+	loading.value = 1;
+	$metrix.invalidate();
+	const sig = ctl.signal;
+	const pv = "event = '$pageview' AND ";
+	const res = await Promise.allSettled([
+		totals(from, now, sig),
+		series(sp, from, now, sig),
+		top("events", "event", "count()", "", from, now, sig),
+		top("pages", "properties.$pathname", "count()", pv, from, now, sig),
+		top("referrers", "properties.$referring_domain", "uniq(person_id)", pv, from, now, sig)
+	]);
+	clearTimeout(timer);
+	if (currentGen !== gen) return;
+	controller = null;
+	const failed = res.find((item) => item.status === "rejected");
+	const prevSite = site.value;
+	const reason = failed?.reason;
+	const next = {
+		loaded: true,
+		err: failed ? String(reason?.message ?? failed.reason) : ""
+	};
+	if (res[0].status === "fulfilled") {
+		next.cur = res[0].value.cur;
+		next.prev = res[0].value.prev;
+		next.live = res[0].value.live;
+		next.statsAvailable = true;
+	}
+	const nextBuckets = res[1].status === "fulfilled" ? bks : null;
+	if (res[1].status === "fulfilled") {
+		const rows = res[1].value;
+		const pts = (key) => rows.map((row) => ({
+			x: row.x,
+			y: row[key]
+		}));
+		next.users = bucketize(pts("users"), bks, sp.hours);
+		next.views = bucketize(pts("views"), bks, sp.hours);
+		next.seriesAvailable = true;
+	}
+	next.events = res[2].status === "fulfilled" ? res[2].value : prevSite.events ?? [];
+	next.pages = res[3].status === "fulfilled" ? res[3].value : prevSite.pages ?? [];
+	next.referrers = res[4].status === "fulfilled" ? res[4].value : prevSite.referrers ?? [];
+	batch(() => {
+		loading.value = 0;
+		if (nextBuckets) buckets.value = nextBuckets;
+		site.value = {
+			...prevSite,
+			...next
+		};
+		if (!failed) loadedAt.value = Date.now();
+	});
+	if (res[0].status === "fulfilled") evaluateAlert(res[0].value.live);
+	$metrix.invalidate();
+}
+async function refreshLive() {
+	if (!configured() || loading.value > 0) return;
+	const currentGen = gen;
+	const ctl = new AbortController();
+	const timer = setTimeout(() => ctl.abort(), 15e3);
+	try {
+		const n = await liveCount(ctl.signal);
+		if (currentGen !== gen) return;
+		patchSite({ live: n });
+		evaluateAlert(n);
+		$metrix.invalidate();
+	} catch {} finally {
+		clearTimeout(timer);
+	}
+}
+function setRange(index) {
+	if (index < 0 || index >= SPANS.length || index === cfg.value.range) return;
+	rangeCache.set(cfg.value.range, {
+		site: site.value,
+		buckets: buckets.value,
+		loadedAt: loadedAt.value
+	});
+	patchCfg({ range: index });
+	const hit = rangeCache.get(index);
+	gen++;
+	if (controller) controller.abort();
+	controller = null;
+	batch(() => {
+		loading.value = 0;
+		site.value = hit ? hit.site : {
+			...emptySite(),
+			live: site.value.live
+		};
+		buckets.value = hit ? hit.buckets : [];
+		loadedAt.value = hit ? hit.loadedAt : 0;
+	});
+	if (stale()) launchRefresh();
+	$metrix.invalidate();
+}
+// src/bridge.ts
+var doc = undom();
+globalThis.document = doc;
+var nodeProto = Object.getPrototypeOf(doc.body);
+if (typeof nodeProto.contains !== "function") nodeProto.contains = function contains(target) {
+	for (let node = target; node; node = node.parentNode) if (node === this) return true;
+	return false;
+};
+try {
+	const textNode = doc.createTextNode("");
+	if (!("data" in textNode)) Object.defineProperty(Object.getPrototypeOf(textNode), "data", {
+		get() {
+			return this.nodeValue;
+		},
+		set(value) {
+			this.nodeValue = value;
+		}
+	});
+} catch {}
+var root = doc.createElement("root");
+doc.body.appendChild(root);
+var pendingRender = false;
+options.debounceRendering = (cb) => {
+	if (pendingRender) return;
+	pendingRender = true;
+	Promise.resolve().then(() => {
+		pendingRender = false;
+		cb();
+		if (typeof $metrix !== "undefined") $metrix.invalidate();
+	});
+};
+var xpropSeq = 0;
+var xpropRegistry = /* @__PURE__ */ new Map();
+function C(type, props, ...children) {
+	if (typeof type === "function") return h(type, props ?? null, ...children);
+	const scalar = {};
+	const complex = {};
+	for (const key of Object.keys(props ?? {})) {
+		const value = props?.[key];
+		if (value === null || value === void 0) continue;
+		if (key === "key") {
+			scalar.xkey = value;
+			continue;
+		}
+		if (typeof value === "boolean" || typeof value === "object") complex[key] = value;
+		else scalar[key] = value;
+	}
+	if (Object.keys(complex).length > 0) {
+		const id = `xp${++xpropSeq}`;
+		xpropRegistry.set(id, complex);
+		scalar.xprops = id;
+	}
+	return h(type, {
+		...scalar,
+		xtype: type
+	}, ...children);
+}
+var EVENT_NAME = { onInput: "onChange" };
+var SKIP_OWN = /* @__PURE__ */ new Set([
+	"nodeType",
+	"nodeName",
+	"childNodes",
+	"attributes",
+	"__handlers",
+	"style",
+	"parentNode",
+	"__e",
+	"__a",
+	"namespace",
+	"xtype",
+	"xprops",
+	"xkey",
+	"ownerSVGElement",
+	"data",
+	"innerHTML"
+]);
+function domToTree(el, usedProps) {
+	if (el == null) return null;
+	if (el.nodeType === 3) return el.data != null ? el.data : el.nodeValue ?? "";
+	const props = {};
+	let key;
+	for (const prop of Object.keys(el)) {
+		if (SKIP_OWN.has(prop)) continue;
+		const value = el[prop];
+		if (value === void 0 || typeof value === "function") continue;
+		if (value !== null && typeof value === "object") continue;
+		props[prop] = value;
+	}
+	for (const attr of el.attributes) {
+		if (attr.name === "xtype" || attr.name === "xprops" || attr.name in props) continue;
+		if (attr.name === "xkey") {
+			key = attr.value;
+			continue;
+		}
+		props[attr.name] = attr.value;
+	}
+	const xid = el.getAttributeNS(null, "xprops");
+	if (xid && xpropRegistry.has(xid)) {
+		usedProps.add(xid);
+		Object.assign(props, xpropRegistry.get(xid));
+	}
+	if (el.__e) for (const eventKey of Object.keys(el.__e)) {
+		const fn = el.__e[eventKey];
+		if (typeof fn !== "function") continue;
+		props[EVENT_NAME[eventKey] ?? eventKey] = fn;
+	}
+	const node = {
+		type: el.getAttributeNS(null, "xtype") || el.nodeName.charAt(0) + el.nodeName.slice(1).toLowerCase(),
+		props,
+		children: []
+	};
+	if (key) node.key = key;
+	for (const child of el.childNodes) {
+		const rendered = domToTree(child, usedProps);
+		if (rendered === null || rendered === void 0) continue;
+		node.children.push(rendered);
+	}
+	return node;
+}
+function renderRootChildren(vnode) {
+	render$1(vnode, root);
+	const children = [];
+	const usedProps = /* @__PURE__ */ new Set();
+	for (const child of root.childNodes) {
+		const node = domToTree(child, usedProps);
+		if (node !== null && node !== void 0) children.push(node);
+	}
+	for (const id of xpropRegistry.keys()) if (!usedProps.has(id)) xpropRegistry.delete(id);
+	return children;
+}
+// src/icons.ts
+var BRAND = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 52 28\" width=\"52\" height=\"28\"><path fill=\"currentColor\" d=\"M.87 19.13a.5.5 0 0 0-.87.34v5.94a2.6 2.6 0 0 0 2.59 2.58H7.8a.5.5 0 0 0 .37-.84zM.86 8.4c-.3-.32-.86-.1-.86.36v6.73q0 .2.13.34l8.81 9.68 1.8 2.06v-8.82zM4.59.82A2.67 2.67 0 0 0 0 2.68v1.93q0 .4.27.69l10.47 10.95v-9.1z\"/><path fill=\"currentColor\" d=\"M11.36 28h7.08a.5.5 0 0 0 .36-.85l-8.05-8.4v8.8l.23.28q.16.17.38.17m-.61-11.76 8.84 9.25 2.1 2.33q.1.11.27.14V18.7L10.75 7.15zm0-13.7v1.41a2 2 0 0 0 .55 1.28L21.96 16.2V7.65L15.32.8a2.67 2.67 0 0 0-4.57 1.71z\"/><path fill=\"currentColor\" d=\"M22.06 28h7.76a.5.5 0 0 0 .36-.86l-8.22-8.45v9.27l.09.02zM31 25.49l1.13 1.14c.32.31.85.09.85-.35v-7.3l-.49-.51L21.96 7.64v8.55zM22.52 5.73l9.62 9.89c.3.32.86.1.86-.35V7.46L26.56.82a2.67 2.67 0 0 0-4.59 1.84v1.7c0 .51.2 1 .57 1.37z\"/><path fill=\"currentColor\" d=\"m50 23.34-.35-.05A4.5 4.5 0 0 1 47 21.97L35.56 10.1c-.3-.33-.86-.1-.86.35V27.5c0 .27.22.5.5.5h13.78c1.48 0 2.67-1.2 2.67-2.67v-.1a1.9 1.9 0 0 0-1.67-1.89zm-10.81.2a1.8 1.8 0 1 1 0-3.58 1.8 1.8 0 0 1 0 3.58\"/></svg>";
+var ICON = {
+	refresh: "ri:refresh-line",
+	settings: "ri:settings-3-line",
+	back: "ri:arrow-left-s-line",
+	external: "ri:arrow-right-up-line",
+	up: "ri:arrow-up-line",
+	down: "ri:arrow-down-line",
+	alert: "ri:error-warning-line",
+	page: "ri:file-text-line",
+	source: "ri:links-line",
+	zap: "ri:flashlight-line"
+};
+// src/views.ts
+var K = {
+	muted: "textMuted",
+	faint: "textMuted",
+	hover: "surfaceHover",
+	press: "surfacePressed",
+	up: "success",
+	down: "danger",
+	viewsBar: "accentSubtle",
+	accent: "accent",
+	text: "text"
+};
+var GUT = 16;
+var PANEL_W = 360;
+var TX = (text, props) => C("Text", props ?? {}, String(text));
+function IconEl(props) {
+	const size = props.size || 14;
+	return C("Icon", {
+		...props.name ? { name: props.name } : { svg: props.svg },
+		fontSize: size,
+		width: size,
+		height: size,
+		shrink: 0,
+		...props.color ? { textColor: props.color } : {},
+		label: props.label,
+		tooltip: props.tip
+	});
+}
+var skeleton = (w, hgt, extra) => C("Box", {
+	width: w,
+	height: hgt,
+	radius: 4,
+	background: K.hover,
+	...extra
+});
+function IconButton(props) {
+	const icon = props.busy ? C("Icon", {
+		name: props.name,
+		fontSize: 15,
+		width: 15,
+		height: 15,
+		shrink: 0,
+		textColor: K.muted,
+		label: props.label,
+		keyframes: {
+			duration: 900,
+			repeat: -1,
+			ease: "linear",
+			frames: [{
+				at: 0,
+				rotate: 0
+			}, {
+				at: 1,
+				rotate: 360
+			}]
+		}
+	}) : C(IconEl, {
+		name: props.name,
+		size: 15,
+		color: K.muted
+	});
+	return C("Column", {
+		width: 28,
+		height: 28,
+		center: true,
+		radius: 7,
+		label: props.label,
+		tooltip: props.tip || props.label,
+		cursor: "pointer",
+		hover: { background: K.hover },
+		pressed: { background: K.press },
+		onClick: props.onClick,
+		key: props.k
+	}, icon);
+}
+function TextButton(props) {
+	return C("Row", {
+		padding: [4, 8],
+		gap: 3,
+		radius: 6,
+		fontSize: 12,
+		fontWeight: 500,
+		alignItems: "center",
+		textColor: K.muted,
+		cursor: "pointer",
+		hover: {
+			background: K.hover,
+			textColor: K.text
+		},
+		pressed: {
+			background: K.press,
+			textColor: K.text
+		},
+		label: props.label,
+		onClick: props.onClick,
+		key: props.k
+	}, C(IconEl, {
+		name: props.name,
+		size: 14
+	}), TX(props.label, { noWrap: true }));
+}
+function Delta(props) {
+	const [fraction, ok] = change(props.cur, props.prev);
+	const base = {
+		gap: 1,
+		alignItems: "center",
+		fontSize: props.size || 11,
+		fontWeight: 500,
+		fontFeatures: "tnum"
+	};
+	if (!ok && props.cur === 0) return C("Row", {
+		...base,
+		textColor: K.faint
+	}, TX("—"));
+	if (!ok) return C("Row", {
+		...base,
+		textColor: K.faint
+	}, TX(tr("new"), { noWrap: true }));
+	if (Math.abs(fraction) < .005) return C("Row", {
+		...base,
+		textColor: K.muted
+	}, TX("0%"));
+	const good = fraction > 0 !== Boolean(props.worse);
+	return C("Row", {
+		...base,
+		textColor: good ? K.up : K.down,
+		label: fill(tr(fraction > 0 ? "up {p}" : "down {p}"), { p: percent(fraction) })
+	}, C(IconEl, {
+		name: fraction > 0 ? ICON.up : ICON.down,
+		size: 10
+	}), TX(percent(fraction), { noWrap: true }));
+}
+function Live(props) {
+	if (props.n === null || props.n === void 0) return null;
+	const n = props.n | 0;
+	return C("Row", {
+		gap: 5,
+		alignItems: "center",
+		fontSize: 11,
+		tooltip: fill(tr(n === 1 ? "{n} user in the last 5 minutes" : "{n} users in the last 5 minutes"), { n })
+	}, C("Box", {
+		width: 6,
+		height: 6,
+		radius: 3,
+		background: n > 0 ? K.up : K.faint
+	}), TX(fill(tr("{n} online"), { n: count(n) }), {
+		fontFeatures: "tnum",
+		noWrap: true,
+		textColor: n > 0 ? K.up : K.muted,
+		fontWeight: n > 0 ? 500 : void 0
+	}));
+}
+function rangeChanged(value) {
+	setRange(SPANS.findIndex((span) => span.label === value));
+}
+function Header() {
+	const url = dashboardURL();
+	return C("Column", { gap: 0 }, C("Row", {
+		padding: [
+			12,
+			12,
+			8,
+			GUT
+		],
+		gap: 4
+	}, C("Segmented", {
+		key: "range",
+		options: SPANS.map((span) => span.label),
+		value: SPANS[cfg.value.range].label,
+		label: tr("Range"),
+		onChange: rangeChanged
+	}), C("Spacer"), C(IconButton, {
+		k: "refresh",
+		name: ICON.refresh,
+		label: tr("Refresh"),
+		busy: loading.value > 0,
+		onClick: launchRefresh
+	}), url ? C(IconButton, {
+		k: "open",
+		name: ICON.external,
+		label: tr("Open in PostHog"),
+		tip: url,
+		onClick: () => $metrix.openURL(url)
+	}) : null, C(IconButton, {
+		k: "settings",
+		name: ICON.settings,
+		label: tr("Settings"),
+		onClick: showSettings
+	})), C("Divider"));
+}
+function Problem(props) {
+	return C("Column", {
+		grow: 1,
+		center: true,
+		gap: 8,
+		padding: [24, 32]
+	}, C(IconEl, {
+		name: ICON.alert,
+		size: 22,
+		color: K.down
+	}), TX(props.title, {
+		fontSize: 14,
+		fontWeight: 600,
+		textAlign: "center"
+	}), TX(props.detail, {
+		fontSize: 12,
+		textColor: K.muted,
+		textAlign: "center",
+		lineHeight: 1.35
+	}), C("Row", { margin: [
+		6,
+		0,
+		0,
+		0
+	] }, C("Button", {
+		key: "retry",
+		onClick: launchRefresh
+	}, tr("Try again"))));
+}
+var ratio = (a, b) => b ? a / b : 0;
+function metricCells(s) {
+	const { cur, prev } = s;
+	return [
+		{
+			label: tr("Users"),
+			value: count(cur.users),
+			cur: cur.users,
+			prev: prev.users
+		},
+		{
+			label: tr("Sessions"),
+			value: count(cur.sessions),
+			cur: cur.sessions,
+			prev: prev.sessions
+		},
+		{
+			label: tr("Pageviews"),
+			value: count(cur.pageviews),
+			cur: cur.pageviews,
+			prev: prev.pageviews
+		},
+		{
+			label: tr("Events"),
+			value: count(cur.events),
+			cur: cur.events,
+			prev: prev.events
+		},
+		{
+			label: tr("Views per session"),
+			value: ratio(cur.pageviews, cur.sessions).toFixed(1),
+			cur: ratio(cur.pageviews, cur.sessions),
+			prev: ratio(prev.pageviews, prev.sessions)
+		},
+		{
+			label: tr("Events per user"),
+			value: ratio(cur.events, cur.users).toFixed(1),
+			cur: ratio(cur.events, cur.users),
+			prev: ratio(prev.events, prev.users)
+		}
+	];
+}
+var siteMetrics = computed(() => metricCells(site.value));
+function metricsGrid(s) {
+	const cells = siteMetrics.value;
+	return C("Grid", {
+		columns: 3,
+		fillWidth: true,
+		minWidth: 0,
+		gapX: 12,
+		gapY: 18
+	}, cells.map((cell) => C("Column", {
+		gap: 3,
+		minWidth: 0,
+		fillWidth: true,
+		key: cell.label
+	}, TX(cell.label, {
+		fontSize: 11,
+		textColor: K.muted,
+		singleLine: true,
+		minWidth: 0,
+		shrink: 1
+	}), !s.loaded ? [skeleton(48, 16, { margin: [2, 0] }), skeleton(28, 9)] : [TX(cell.value, {
+		fontSize: 17,
+		fontWeight: 600,
+		fontFeatures: "tnum",
+		singleLine: true,
+		minWidth: 0,
+		letterSpacing: -.2
+	}), C(Delta, {
+		cur: cell.cur,
+		prev: cell.prev,
+		worse: cell.worse
+	})])));
+}
+var legend = (color, label) => C("Row", {
+	gap: 5,
+	alignItems: "center"
+}, C("Box", {
+	width: 8,
+	height: 8,
+	radius: 2,
+	background: color
+}), TX(label, { noWrap: true }));
+function DetailChart(props) {
+	const s = props.s;
+	const bks = buckets.value;
+	if (bks.length === 0 || props.series.some((spec) => s[spec.key].length !== bks.length)) return C("Box", {
+		height: 172,
+		radius: 8,
+		background: K.hover
+	});
+	const many = props.series.length > 1;
+	return C("Column", { gap: 8 }, many ? C("Row", {
+		gap: 12,
+		fontSize: 11,
+		textColor: K.muted
+	}, ...props.series.slice().reverse().map((spec) => legend(spec.color, spec.name)), C("Spacer")) : null, C("Chart", {
+		type: "bar",
+		xKind: "time",
+		height: many ? 150 : 172,
+		fillWidth: true,
+		minWidth: 0,
+		hover: true,
+		label: tr(SPANS[cfg.value.range].hours ? "Users and pageviews by hour" : "Users and pageviews by day"),
+		series: props.series.map((spec) => ({
+			name: spec.name,
+			color: spec.color,
+			points: bks.map((bucket, index) => ({
+				x: bucket.getTime(),
+				y: s[spec.key][index]
+			}))
+		}))
+	}));
+}
+function Breakdown(props) {
+	const rows = props.rows;
+	return C("Column", {
+		gap: 4,
+		key: props.k
+	}, C("Row", {
+		gap: 6,
+		alignItems: "center",
+		fontSize: 12,
+		fontWeight: 500,
+		textColor: K.faint,
+		padding: [
+			0,
+			0,
+			2,
+			0
+		]
+	}, C(IconEl, {
+		name: props.icon,
+		size: 13
+	}), TX(props.title, { grow: 1 }), TX(props.unit)), rows === null ? [
+		0,
+		1,
+		2
+	].map((i) => C("Row", {
+		key: i,
+		height: 26,
+		alignItems: "center"
+	}, skeleton(160 - i * 36, 10))) : rows.length === 0 ? TX("—", {
+		fontSize: 12,
+		textColor: K.faint,
+		padding: [4, 8]
+	}) : rows.map((row, i) => {
+		const topY = Math.max(Number(rows[0].y) || 0, 1);
+		const share = Math.max(0, Math.min(100, (Number(row.y) || 0) / topY * 100));
+		return C("Box", {
+			key: i,
+			height: 26
+		}, C("Box", {
+			absolute: true,
+			top: 0,
+			bottom: 0,
+			left: 0,
+			widthPercent: share,
+			radius: 5,
+			background: K.accent,
+			opacity: .1
+		}), C("Row", {
+			fill: true,
+			padding: [0, 8],
+			gap: 8,
+			alignItems: "center",
+			fontSize: 12
+		}, TX(String(row.x || tr("Unknown")), {
+			singleLine: true,
+			minWidth: 0,
+			grow: 1,
+			shrink: 1,
+			tooltip: String(row.x)
+		}), TX(count(row.y), {
+			fontFeatures: "tnum",
+			textColor: K.muted,
+			noWrap: true
+		})));
+	}));
+}
+function SitePage() {
+	const s = site.value;
+	if (s.loaded && s.err && !s.statsAvailable && !s.seriesAvailable) return [C(Header), C(Problem, {
+		title: tr("Couldn't load stats"),
+		detail: s.err
+	})];
+	const referrers = s.referrers ? s.referrers.map((row) => ({
+		x: formatReferrer(row.x),
+		y: row.y
+	})) : null;
+	return [C(Header), C("Scroll", {
+		key: "detail",
+		grow: 1,
+		minHeight: 0,
+		fillWidth: true,
+		padding: [
+			14,
+			GUT,
+			GUT,
+			GUT
+		],
+		gap: 18
+	}, C("Row", {
+		gap: 8,
+		alignItems: "center"
+	}, TX(fill(tr("Project {id}"), { id: sessionProject() }), {
+		fontSize: 17,
+		fontWeight: 650,
+		singleLine: true,
+		minWidth: 0,
+		shrink: 1
+	}), C("Spacer"), C(Live, { n: s.live })), s.err ? C("Row", {
+		gap: 6,
+		alignItems: "center",
+		fontSize: 12,
+		textColor: K.muted
+	}, C(IconEl, {
+		name: ICON.alert,
+		size: 14,
+		color: K.down
+	}), TX(s.err, {
+		grow: 1,
+		shrink: 1,
+		minWidth: 0
+	})) : null, !s.loaded || s.statsAvailable ? metricsGrid(s) : null, !s.loaded || s.seriesAvailable ? C(DetailChart, {
+		s,
+		series: [{
+			name: tr("Pageviews"),
+			key: "views",
+			color: K.viewsBar
+		}, {
+			name: tr("Users"),
+			key: "users",
+			color: K.accent
+		}]
+	}) : null, C(Breakdown, {
+		k: "events",
+		title: tr("Events"),
+		unit: tr("Count"),
+		icon: ICON.zap,
+		rows: s.events
+	}), C(Breakdown, {
+		k: "pages",
+		title: tr("Pages"),
+		unit: tr("Views"),
+		icon: ICON.page,
+		rows: s.pages
+	}), C(Breakdown, {
+		k: "referrers",
+		title: tr("Referrers"),
+		unit: tr("Users"),
+		icon: ICON.source,
+		rows: referrers
+	}))];
+}
+function Mark(props) {
+	return C("Column", {
+		width: 44,
+		height: 44,
+		radius: 11,
+		background: K.accent,
+		center: true,
+		alignSelf: "start",
+		...props
+	}, C(IconEl, {
+		svg: BRAND,
+		size: 20,
+		color: "accentText"
+	}));
+}
+var section = (title, children) => C("Column", {
+	gap: 10,
+	shrink: 0,
+	key: title
+}, TX(title, {
+	fontSize: 11,
+	fontWeight: 500,
+	textColor: K.faint
+}), ...children);
+function SettingsPage() {
+	const connected = configured();
+	return [connected ? C("Row", { padding: [
+		12,
+		12,
+		4,
+		8
+	] }, C(TextButton, {
+		k: "back",
+		label: fill(tr("Project {id}"), { id: sessionProject() }),
+		name: ICON.back,
+		onClick: back
+	})) : null, C("Scroll", {
+		key: "settings",
+		grow: 1,
+		minHeight: 0,
+		fillWidth: true,
+		padding: [
+			connected ? 4 : 28,
+			GUT,
+			GUT,
+			GUT
+		]
+	}, C("Column", {
+		gap: 20,
+		shrink: 0,
+		fillWidth: true,
+		minWidth: 0
+	}, C("Column", { gap: 4 }, connected ? TX(tr("Settings"), {
+		fontSize: 17,
+		fontWeight: 650
+	}) : [
+		C(Mark, { margin: [
+			0,
+			0,
+			12,
+			0
+		] }),
+		TX(tr("Connect to PostHog"), {
+			fontSize: 17,
+			fontWeight: 650
+		}),
+		TX(tr("Add the host, project ID and a personal API key with query read access in this dashboard's inputs."), {
+			fontSize: 12,
+			textColor: K.muted,
+			lineHeight: 1.4
+		})
+	]), section(tr("Notifications"), [
+		C("Row", {
+			gap: 8,
+			alignItems: "center"
+		}, TX(tr("Live user alerts"), {
+			grow: 1,
+			shrink: 1,
+			minWidth: 0
+		}), C("Switch", {
+			key: "notify-enabled",
+			label: tr("Notify once when live users rise above the threshold"),
+			tooltip: tr("Notify once when live users rise above the threshold"),
+			shrink: 0,
+			value: cfg.value.notifyEnabled,
+			onChange: (value) => patchCfg({ notifyEnabled: Boolean(value) })
+		})),
+		C("Row", {
+			gap: 8,
+			alignItems: "center"
+		}, TX(tr("Above"), {
+			textColor: K.muted,
+			shrink: 0
+		}), C("TextInput", {
+			key: "notify-threshold",
+			label: tr("User threshold"),
+			placeholder: "100",
+			value: notifyDraft.value,
+			grow: 1,
+			shrink: 1,
+			minWidth: 0,
+			onChange: (value) => {
+				notifyDraft.value = String(value);
+				notifyError.value = "";
+			},
+			onSubmit: (value) => saveThreshold(String(value))
+		}), C("Button", {
+			key: "notify-save",
+			shrink: 0,
+			onClick: () => saveThreshold()
+		}, tr("Save"))),
+		notifyError.value ? TX(tr(notifyError.value), {
+			fontSize: 12,
+			textColor: K.down
+		}) : null
+	])))];
+}
+function App() {
+	return page.value === "site" && configured() ? C(SitePage) : C(SettingsPage);
+}
+function panelTree() {
+	const children = renderRootChildren(h(App, null));
+	if (children.length === 0) children.push({
+		type: "Text",
+		props: { padding: 16 },
+		children: [tr("Loading PostHog…")]
+	});
+	return {
+		type: "Column",
+		props: {
+			fontSize: 13,
+			textColor: K.text,
+			preferredWidth: PANEL_W,
+			fill: true,
+			minWidth: 0,
+			minHeight: 0,
+			safeArea: true,
+			gap: 0,
+			shortcuts: {
+				"CmdOrCtrl+R": () => {
+					if (configured()) launchRefresh();
+				},
+				"CmdOrCtrl+1": () => {
+					if (configured()) setRange(0);
+				},
+				"CmdOrCtrl+2": () => {
+					if (configured()) setRange(1);
+				},
+				"CmdOrCtrl+3": () => {
+					if (configured()) setRange(2);
+				},
+				"CmdOrCtrl+4": () => {
+					if (configured()) setRange(3);
+				},
+				"CmdOrCtrl+,": () => {
+					if (configured()) showSettings();
+				},
+				Escape: () => {
+					if (configured()) back();
+				}
+			}
+		},
+		children
+	};
+}
+function widgetNode(type, props = {}, ...children) {
+	const flat = [];
+	const push = (items) => {
+		for (const item of items) if (Array.isArray(item)) push(item);
+		else if (item !== null && item !== void 0 && item !== false) flat.push(item);
+	};
+	push(children);
+	return {
+		type,
+		props,
+		children: flat
+	};
+}
+var widgetText = (text, props = {}) => widgetNode("Text", {
+	fontSize: 12,
+	...props
+}, String(text));
+function widgetDelta(metric) {
+	const [fraction, comparable] = change(metric.cur, metric.prev);
+	if (!comparable) return widgetText(metric.cur === 0 ? "—" : tr("new"), {
+		fontSize: 11,
+		color: "secondary"
+	});
+	if (Math.abs(fraction) < .005) return widgetText("0%", {
+		fontSize: 11,
+		color: "secondary"
+	});
+	const good = fraction > 0 !== Boolean(metric.worse);
+	return widgetText(`${fraction > 0 ? "↑ " : "↓ "}${percent(Math.abs(fraction))}`, {
+		fontSize: 11,
+		fontWeight: 500,
+		color: good ? "success" : "error"
+	});
+}
+var widgetPrimary = (metric, label, size) => widgetNode("Column", { gap: 2 }, widgetText(metric.value, {
+	fontSize: size,
+	fontWeight: 700,
+	maxLines: 1
+}), widgetNode("Row", {
+	gap: 6,
+	alignItems: "center"
+}, widgetText(label, {
+	fontSize: 11,
+	color: "secondary",
+	maxLines: 1
+}), widgetDelta(metric)));
+var widgetMetric = (metric) => widgetNode("Column", { gap: 2 }, widgetText(metric.label, {
+	fontSize: 11,
+	color: "secondary",
+	maxLines: 1
+}), widgetNode("Row", {
+	gap: 5,
+	alignItems: "center"
+}, widgetText(metric.value, {
+	fontSize: 15,
+	fontWeight: 600,
+	maxLines: 1
+}), widgetDelta(metric)));
+var widgetLive = (n) => n !== null && Number.isFinite(n) ? widgetText(`● ${fill(tr("{n} online"), { n: count(n) })}`, {
+	fontSize: 11,
+	fontWeight: 500,
+	color: n > 0 ? "success" : "secondary",
+	maxLines: 1
+}) : null;
+function widgetTrend(values, type, height) {
+	if (!values || values.length < 2) return null;
+	const step = Math.ceil(values.length / 60);
+	const points = [];
+	for (let i = 0; i < values.length; i += step) points.push(values.slice(i, i + step).reduce((a, b) => a + (b || 0), 0));
+	return widgetNode("Chart", {
+		type,
+		...height ? { height } : {},
+		series: [{
+			color: Math.max(...points) > 0 ? "accent" : "secondary",
+			points
+		}]
+	});
+}
+var widgetRanks = (title, unit, rows) => widgetNode("Column", { gap: 7 }, widgetNode("Row", { gap: 6 }, widgetText(title, {
+	fontSize: 11,
+	fontWeight: 600,
+	color: "secondary"
+}), widgetNode("Spacer"), widgetText(unit, {
+	fontSize: 11,
+	color: "secondary"
+})), rows.slice(0, 3).map((row) => widgetNode("Row", { gap: 8 }, widgetText(row.x || "/", { maxLines: 1 }), widgetNode("Spacer"), widgetText(count(row.y), { fontWeight: 600 }))));
+function widgetData() {
+	const s = site.value;
+	const project = sessionProject();
+	return {
+		title: project ? fill(tr("Project {id}"), { id: project }) : "PostHog",
+		ready: configured() && s.statsAvailable,
+		message: !configured() ? tr("Open PostHog to configure your account.") : s.err || tr("Loading statistics…"),
+		metrics: siteMetrics.value,
+		values: s.users,
+		chart: "bar",
+		live: s.live,
+		ranks: s.pages,
+		rankTitle: tr("Top pages"),
+		rankUnit: tr("Views")
+	};
+}
+function widgetSummary(family, d) {
+	const windows = $metrix.platform === "windows";
+	const heading = widgetNode("Row", {
+		gap: 6,
+		alignItems: "center"
+	}, widgetNode("Icon", {
+		svg: BRAND,
+		size: 14
+	}), widgetText(d.title, {
+		fontSize: 13,
+		fontWeight: 600,
+		maxLines: 1
+	}), widgetNode("Spacer"), widgetText(SPANS[cfg.value.range].label, {
+		fontSize: 11,
+		fontWeight: 600,
+		color: "secondary"
+	}));
+	if (!d.ready) return widgetNode("Column", { gap: 0 }, heading, widgetNode("Spacer"), widgetText(d.message, {
+		color: "secondary",
+		textAlign: "center"
+	}), widgetNode("Spacer"));
+	const [first, ...rest] = d.metrics;
+	const label = d.label || first.label;
+	const live = widgetLive(d.live);
+	const metrics = (list, cell) => widgetNode("Grid", {
+		columns: windows ? Math.max(1, Math.min(3, list.length)) : 3,
+		gap: 12
+	}, list.map(cell));
+	if (windows && family === "small") return widgetNode("Column", { gap: 8 }, heading, widgetNode("Row", {
+		gap: 12,
+		alignItems: "center"
+	}, widgetNode("Column", {
+		gap: 3,
+		width: 112
+	}, widgetPrimary(first, label, 28), live), widgetTrend(d.values, d.chart)));
+	if (family === "small") return widgetNode("Column", { gap: 8 }, heading, widgetNode("Column", { gap: 3 }, widgetPrimary(first, label, 30), live), widgetTrend(d.values, d.chart));
+	if (family === "medium" && !windows) return widgetNode("Column", { gap: 10 }, heading, widgetNode("Row", {
+		gap: 16,
+		alignItems: "end"
+	}, widgetNode("Column", {
+		gap: 3,
+		width: 124
+	}, widgetPrimary(first, label, 30), live), widgetTrend(d.values, d.chart)), metrics(rest.slice(0, 3), (m) => widgetNode("Column", { gap: 1 }, widgetText(m.value, {
+		fontSize: 13,
+		fontWeight: 600,
+		maxLines: 1
+	}), widgetText(m.label, {
+		fontSize: 11,
+		color: "secondary",
+		maxLines: 1
+	}))));
+	return widgetNode("Column", { gap: 12 }, heading, widgetNode("Row", {
+		gap: 8,
+		alignItems: "end"
+	}, widgetPrimary(first, label, 34), widgetNode("Spacer"), live), widgetTrend(d.values, d.chart), metrics(rest.slice(0, family === "medium" ? 3 : 6), widgetMetric), family === "large" && d.ranks && d.ranks.length > 1 ? widgetNode("Column", { gap: 10 }, widgetNode("Divider"), widgetRanks(d.rankTitle, d.rankUnit, d.ranks)) : null);
+}
+var notchText = (text, props) => widgetNode("Text", {
+	fontSize: 12,
+	singleLine: true,
+	...props
+}, String(text));
+var notchMark = (size) => widgetNode("Icon", {
+	svg: BRAND,
+	width: size,
+	height: size,
+	fontSize: size,
+	textColor: "text"
+});
+function notchExpanded(d, live) {
+	if (!d.ready) return widgetNode("Column", {
+		padding: [16, 12],
+		fillWidth: true,
+		alignItems: "center"
+	}, notchText(d.message, {
+		textColor: K.muted,
+		textAlign: "center",
+		singleLine: false
+	}));
+	return widgetNode("Column", {
+		gap: 12,
+		padding: [10, 14],
+		fillWidth: true
+	}, widgetNode("Row", {
+		gap: 8,
+		alignItems: "center",
+		fillWidth: true
+	}, notchText(d.title, {
+		fontSize: 13,
+		fontWeight: 600,
+		grow: 1,
+		minWidth: 0
+	}), live === null ? null : notchText(fill(tr("{n} online"), { n: count(live) }), {
+		fontSize: 11,
+		textColor: live > 0 ? K.up : K.muted
+	}), notchText(SPANS[cfg.value.range].label, {
+		fontSize: 11,
+		textColor: K.muted
+	})), widgetNode("Grid", {
+		columns: 3,
+		gapX: 12,
+		gapY: 8,
+		fillWidth: true
+	}, d.metrics.slice(0, 3).map((m) => widgetNode("Column", {
+		gap: 1,
+		minWidth: 0
+	}, notchText(m.value, {
+		fontSize: 17,
+		fontWeight: 650,
+		fontFeatures: "tnum"
+	}), notchText(m.label, {
+		fontSize: 11,
+		textColor: K.muted
+	})))), d.values && d.values.length > 1 ? widgetNode("Chart", {
+		type: d.chart,
+		height: 56,
+		fillWidth: true,
+		axes: false,
+		grid: false,
+		hover: false,
+		appear: false,
+		series: [{
+			name: d.metrics[0].label,
+			color: K.accent,
+			points: d.values.map((y, x) => ({
+				x,
+				y: y || 0
+			}))
+		}]
+	}) : null);
+}
+function notchTree(d) {
+	const live = d.live !== null && Number.isFinite(d.live) ? d.live : null;
+	return {
+		compact: {
+			leading: notchMark(16),
+			trailing: live === null ? null : notchText(count(live), {
+				fontWeight: 650,
+				fontFeatures: "tnum",
+				textColor: live > 0 ? K.up : "text"
+			})
+		},
+		minimal: notchMark(15),
+		expanded: $metrix.outputs?.().notch === "expanded" ? notchExpanded(d, live) : void 0
+	};
+}
+function trayTree() {
+	const live = site.value.live;
+	const on = configured() && live !== null;
+	return {
+		icon: `data:image/svg+xml,${encodeURIComponent(BRAND)}`,
+		iconTemplate: true,
+		title: on ? count(live) : "",
+		tooltip: on ? fill(tr(live === 1 ? "{n} user online" : "{n} users online"), { n: count(live) }) : "PostHog",
+		error: site.value.err,
+		menu: [{
+			label: tr("Open PostHog"),
+			onClick: () => $metrix.togglePanel()
+		}, {
+			label: tr("Refresh"),
+			onClick: launchRefresh
+		}]
+	};
+}
+// src/index.ts
+var liveTimer = null;
+async function scheduled(env) {
+	initEndpoints(env);
+	if (liveTimer === null) liveTimer = setInterval(launchRefreshLive, 6e4);
+	if (!env.reason || env.reason === "initial") await refresh();
+	else launchRefresh();
+}
+function render(env) {
+	initEndpoints(env);
+	const data = widgetData();
+	return {
+		tray: trayTree(),
+		panel: panelTree(),
+		notch: notchTree(data),
+		widget: {
+			small: widgetSummary("small", data),
+			medium: widgetSummary("medium", data),
+			large: widgetSummary("large", data)
+		}
+	};
+}
+async function event(name, payload) {
+	if (name === "system" && payload?.type === "notification.click" && payload.tag === "live-visitors") {
+		back();
+		await $metrix.panel?.open().catch(() => {});
+		return;
+	}
+	if (name !== "lifecycle") return;
+	if (payload?.type === "start") {
+		await initLocale();
+		return;
+	}
+	if (payload?.type === "expand" && configured() && stale() && loading.value === 0) launchRefresh();
+}
+var src_default = {
+	scheduled,
+	render,
+	event
+};
+export { src_default as default, event, render, scheduled };
+
+]]></script>
+</bar>

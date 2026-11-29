@@ -1,0 +1,50 @@
+[English](README.md) | 简体中文
+
+# PostHog 看板（Metrix.Bar）
+
+在 [Metrix.Bar](https://metrix.bar/) 的菜单栏、刘海屏与桌面小组件中随时查看 [PostHog](https://posthog.com/) 产品分析数据、实时在线用户与热门事件。
+
+## 可以帮你做什么
+
+- **菜单栏与刘海屏常驻实时在线数**：一眼查看过去 5 分钟内的活跃用户数，悬停展开刘海屏即可浏览核心指标与趋势图，也可以通过托盘菜单快速打开面板或刷新。
+- **分析核心产品指标与排行**：支持在 `24H`、`7D`、`30D`、`90D` 之间快速切换（`Cmd/Ctrl+1`–`4`），对比用户、会话、页面浏览量、事件、每次会话浏览量与人均事件的环比变化，并按本地时区查看小时/日趋势图以及热门事件、页面与引荐来源。
+- **实时用户阈值静默提醒**：在面板设置（`Cmd/Ctrl+,`）中开启实时用户提醒，当活跃用户超过自定义阈值时静默通知一次，点击通知即可直达数据面板。
+- **桌面小组件**：在 macOS、Windows 与 Linux 上添加小、中、大尺寸系统小组件，复用面板的统计周期、实时在线数、趋势图和热门页面排行。
+
+## 安装与连接
+
+1. 需要 **Metrix.Bar 0.3.0+**。下载 [posthog.bar](dist/posthog.bar?raw=1) 并导入 [Metrix.Bar](https://metrix.bar/)。
+2. 打开 Metrix.Bar 中的看板设置并填写：
+   - **主机地址**：`https://us.posthog.com`、`https://eu.posthog.com` 或自托管 PostHog URL。
+   - **项目 ID**：Project Settings → [Variables](https://us.posthog.com/settings/project#variables) 中的数字 ID。
+   - **个人 API 密钥**：在 [User Settings → Personal API keys](https://us.posthog.com/settings/user-api-keys) 中创建具有 `query` 读取权限的密钥（安全保存在系统钥匙串中）。
+
+## 设置项
+
+| 设置项            | 默认值                   | 说明                                                   |
+| ----------------- | ------------------------ | ------------------------------------------------------ |
+| **主机地址**      | `https://us.posthog.com` | PostHog 美国/欧盟云端或自托管部署 URL                  |
+| **项目 ID**       | _必填_                   | Project Settings → Variables 中的数字项目 ID           |
+| **个人 API 密钥** | _必填_                   | 具有 `query` 读取权限的个人 API 密钥，保存在系统钥匙串 |
+
+## 隐私与权限
+
+- **密钥仅存本地**：个人 API 密钥保存在系统钥匙串中，仅发送给已配置的主机地址，并在展示服务端错误时自动脱敏。
+- **网络范围**：仅连接你配置的主机地址（用于 HogQL 查询）与 `https://esm.sh`（供 Metrix.Bar 缓存运行时依赖）。
+- **系统通知**：仅在你主动开启实时用户提醒且活跃用户超过阈值时发送静默通知。
+- **本地存储**：在 `posthog.cfg` 中保存时间范围与提醒阈值配置。
+
+## 开发
+
+```sh
+pnpm install
+pnpm check
+pnpm test
+pnpm build
+```
+
+构建产物输出至 `dist/posthog.bar`。
+
+## 许可证
+
+[Apache-2.0](LICENSE)。
