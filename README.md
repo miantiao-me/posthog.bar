@@ -33,21 +33,10 @@ Track [PostHog](https://posthog.com/) product analytics, live active users, even
 
 ## Privacy & Permissions
 
-- **API key stays local**: Your personal API key is kept in your OS Keychain, sent only to your configured `Host`, and redacted from server error messages.
-- **Network access**: Connects only to your configured `Host` (for HogQL queries) and `https://esm.sh` (for cached runtime libraries).
+- **API key stays local**: Your personal API key is kept in your OS Keychain, sent only to your configured **Host**, and redacted from server error messages.
+- **Network access**: Connects only to your configured **Host**.
 - **Notifications**: Sends optional silent desktop notifications only when you enable live user alerts and active users rise above your threshold.
-- **Local storage**: Saves your selected time range and alert threshold locally under `posthog.cfg`.
-
-## Development
-
-```sh
-pnpm install
-pnpm check
-pnpm test
-pnpm build
-```
-
-The build writes the importable bundle to `dist/posthog.bar`.
+- **Local preferences**: Remembers your selected time range and alert threshold locally on your device.
 
 ## License
 
