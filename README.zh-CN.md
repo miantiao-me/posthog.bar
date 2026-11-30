@@ -4,9 +4,9 @@
 
 在 [Metrix.Bar](https://metrix.bar/) 的菜单栏、刘海屏与桌面小组件中随时查看 [PostHog](https://posthog.com/) 产品分析数据、实时在线用户与热门事件。
 
-|                               浅色外观                               |                              深色外观                               |
-| :------------------------------------------------------------------: | :-----------------------------------------------------------------: |
-| <img alt="PostHog 看板浅色外观" src="docs/overview-zh-light.webp" /> | <img alt="PostHog 看板深色外观" src="docs/overview-zh-dark.webp" /> |
+|                                                                                                                          看板                                                                                                                           |                                                                                                                         大号小组件                                                                                                                          |                        刘海                         |
+| :-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------: |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/overview-zh-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/overview-zh-light.webp" /><img alt="PostHog 看板" src="docs/overview-zh-light.webp" /></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/widget-zh-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/widget-zh-light.webp" /><img alt="PostHog 大号桌面小组件" src="docs/widget-zh-light.webp" /></picture> | <img alt="PostHog 刘海" src="docs/notch-zh.webp" /> |
 
 ## 可以帮你做什么
 

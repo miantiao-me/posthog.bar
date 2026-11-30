@@ -4,9 +4,9 @@ English | [简体中文](README.zh-CN.md)
 
 Track [PostHog](https://posthog.com/) product analytics, live active users, events, and top pages right from your menu bar, notch, and desktop widgets in [Metrix.Bar](https://metrix.bar/).
 
-|                                   Light                                    |                                   Dark                                   |
-| :------------------------------------------------------------------------: | :----------------------------------------------------------------------: |
-| <img alt="PostHog dashboard light theme" src="docs/overview-light.webp" /> | <img alt="PostHog dashboard dark theme" src="docs/overview-dark.webp" /> |
+|                                                                                                                      Panel                                                                                                                      |                                                                                                                      Widget (Large)                                                                                                                      |                       Notch                       |
+| :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------: |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/overview-light.webp" /><img alt="PostHog panel" src="docs/overview-light.webp" /></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/widget-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/widget-light.webp" /><img alt="PostHog large desktop widget" src="docs/widget-light.webp" /></picture> | <img alt="PostHog notch" src="docs/notch.webp" /> |
 
 ## What You Can Do
 
