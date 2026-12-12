@@ -1,15 +1,16 @@
-<bar protocol-version="0" min-app-version="0.3.0"
+<bar protocol-version="0" min-app-version="0.4.1"
      widget="true"
      notch="true"
      category="analytics"
-     version="1.3.0"
+     version="1.4.0"
      icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2052%2028%22%20width%3D%2252%22%20height%3D%2228%22%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M.87%2019.13a.5.5%200%200%200-.87.34v5.94a2.6%202.6%200%200%200%202.59%202.58H7.8a.5.5%200%200%200%20.37-.84zM.86%208.4c-.3-.32-.86-.1-.86.36v6.73q0%20.2.13.34l8.81%209.68%201.8%202.06v-8.82zM4.59.82A2.67%202.67%200%200%200%200%202.68v1.93q0%20.4.27.69l10.47%2010.95v-9.1z%22%2F%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M11.36%2028h7.08a.5.5%200%200%200%20.36-.85l-8.05-8.4v8.8l.23.28q.16.17.38.17m-.61-11.76%208.84%209.25%202.1%202.33q.1.11.27.14V18.7L10.75%207.15zm0-13.7v1.41a2%202%200%200%200%20.55%201.28L21.96%2016.2V7.65L15.32.8a2.67%202.67%200%200%200-4.57%201.71z%22%2F%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M22.06%2028h7.76a.5.5%200%200%200%20.36-.86l-8.22-8.45v9.27l.09.02zM31%2025.49l1.13%201.14c.32.31.85.09.85-.35v-7.3l-.49-.51L21.96%207.64v8.55zM22.52%205.73l9.62%209.89c.3.32.86.1.86-.35V7.46L26.56.82a2.67%202.67%200%200%200-4.59%201.84v1.7c0%20.51.2%201%20.57%201.37z%22%2F%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22m50%2023.34-.35-.05A4.5%204.5%200%200%201%2047%2021.97L35.56%2010.1c-.3-.33-.86-.1-.86.35V27.5c0%20.27.22.5.5.5h13.78c1.48%200%202.67-1.2%202.67-2.67v-.1a1.9%201.9%200%200%200-1.67-1.89zm-10.81.2a1.8%201.8%200%201%201%200-3.58%201.8%201.8%200%200%201%200%203.58%22%2F%3E%3C%2Fsvg%3E"
      description="Track product analytics and events with PostHog."
      license="Apache-2.0"
      homepage="https://github.com/miantiao-me/posthog.bar"
      id="posthog"
      title="PostHog"
-     refresh="5m"
+     refresh="1m"
+     pause-on-battery="true"
      material="glass">
 
   <locale lang="zh-Hans" description="使用 PostHog 跟踪产品分析与事件数据。" />
@@ -86,7 +87,16 @@ var STRINGS = {
 		"Loading statistics…": "正在加载统计数据…",
 		Notifications: "通知",
 		"Notify once when live users rise above the threshold": "实时用户超过阈值时通知一次",
+		"Auto-expand Notch on spike": "活跃激增时自动展开刘海",
+		"Count + 24h sparkline": "人数 + 24h 趋势",
+		"Count only": "仅人数",
+		"Menu Bar": "菜单栏",
+		"Menu bar style": "菜单栏样式",
+		"Notch spike alert": "刘海活跃激增提醒",
 		"Open PostHog": "打开 PostHog",
+		"Open Settings": "打开设置",
+		"Show a Notch activity pill when live users exceed the threshold": "实时用户超过阈值时在刘海显示活动提示",
+		"Traffic spike": "活跃激增",
 		"Open PostHog to configure your account.": "打开 PostHog 看板以配置账户。",
 		"Open in PostHog": "在 PostHog 中打开",
 		Pages: "页面",
@@ -139,7 +149,16 @@ var STRINGS = {
 		"Loading statistics…": "正在載入統計資料…",
 		Notifications: "通知",
 		"Notify once when live users rise above the threshold": "即時使用者超過門檻時通知一次",
+		"Auto-expand Notch on spike": "活躍激增時自動展開瀏海",
+		"Count + 24h sparkline": "人數 + 24h 趨勢",
+		"Count only": "僅人數",
+		"Menu Bar": "選單列",
+		"Menu bar style": "選單列樣式",
+		"Notch spike alert": "瀏海活躍激增提醒",
 		"Open PostHog": "開啟 PostHog",
+		"Open Settings": "開啟設定",
+		"Show a Notch activity pill when live users exceed the threshold": "即時使用者超過門檻時在瀏海顯示活動提示",
+		"Traffic spike": "活躍激增",
 		"Open PostHog to configure your account.": "開啟 PostHog 看板以設定帳號。",
 		"Open in PostHog": "在 PostHog 中開啟",
 		Pages: "頁面",
@@ -192,7 +211,16 @@ var STRINGS = {
 		"Loading statistics…": "統計を読み込み中…",
 		Notifications: "通知",
 		"Notify once when live users rise above the threshold": "リアルタイムユーザーがしきい値を超えたら一度通知",
+		"Auto-expand Notch on spike": "急増時にノッチを自動展開",
+		"Count + 24h sparkline": "人数 + 24時間推移",
+		"Count only": "人数のみ",
+		"Menu Bar": "メニューバー",
+		"Menu bar style": "メニューバースタイル",
+		"Notch spike alert": "ノッチ急増アラート",
 		"Open PostHog": "PostHog を開く",
+		"Open Settings": "設定を開く",
+		"Show a Notch activity pill when live users exceed the threshold": "リアルタイムユーザーがしきい値を超えたらノッチにアクティビティを表示",
+		"Traffic spike": "トラフィック急増",
 		"Open PostHog to configure your account.": "PostHog を開いてアカウントを設定してください。",
 		"Open in PostHog": "PostHog で開く",
 		Pages: "ページ",
@@ -245,7 +273,16 @@ var STRINGS = {
 		"Loading statistics…": "통계를 불러오는 중…",
 		Notifications: "알림",
 		"Notify once when live users rise above the threshold": "실시간 사용자가 기준을 넘으면 한 번 알림",
+		"Auto-expand Notch on spike": "급증 시 노치 자동 확장",
+		"Count + 24h sparkline": "인원 + 24시간 추세",
+		"Count only": "인원만",
+		"Menu Bar": "메뉴 막대",
+		"Menu bar style": "메뉴 막대 스타일",
+		"Notch spike alert": "노치 트래픽 급증 알림",
 		"Open PostHog": "PostHog 열기",
+		"Open Settings": "설정 열기",
+		"Show a Notch activity pill when live users exceed the threshold": "실시간 사용자가 기준을 넘으면 노치에 활동 표시",
+		"Traffic spike": "트래픽 급증",
 		"Open PostHog to configure your account.": "PostHog를 열어 계정을 설정하세요.",
 		"Open in PostHog": "PostHog에서 열기",
 		Pages: "페이지",
@@ -429,7 +466,10 @@ function loadConfig() {
 	const base = {
 		range: 0,
 		notifyEnabled: false,
-		notifyThreshold: 100
+		notifyThreshold: 100,
+		trayStyle: "sparkline",
+		notchSpikeAlert: true,
+		notchSpikeExpand: false
 	};
 	try {
 		const parsed = JSON.parse(localStorage.getItem("posthog.cfg") || "{}");
@@ -438,10 +478,14 @@ function loadConfig() {
 	base.range = Math.min(Math.max(base.range | 0, 0), SPANS.length - 1);
 	base.notifyEnabled = base.notifyEnabled === true;
 	if (!Number.isSafeInteger(base.notifyThreshold) || base.notifyThreshold < 0) base.notifyThreshold = 100;
+	base.trayStyle = base.trayStyle === "count" ? "count" : "sparkline";
+	base.notchSpikeAlert = base.notchSpikeAlert !== false;
+	base.notchSpikeExpand = base.notchSpikeExpand === true;
 	return base;
 }
 var cfg = signal(loadConfig());
 var alertLatched = false;
+var activeSpike = signal(null);
 var notifyDraft = signal(String(cfg.value.notifyThreshold));
 var notifyError = signal("");
 function patchCfg(patch) {
@@ -450,7 +494,10 @@ function patchCfg(patch) {
 		...old,
 		...patch
 	};
-	if (old.notifyEnabled !== next.notifyEnabled || old.notifyThreshold !== next.notifyThreshold) alertLatched = false;
+	if (old.notifyEnabled !== next.notifyEnabled || old.notchSpikeAlert !== next.notchSpikeAlert || old.notifyThreshold !== next.notifyThreshold) {
+		alertLatched = false;
+		activeSpike.value = null;
+	}
 	cfg.value = next;
 	try {
 		localStorage.setItem("posthog.cfg", JSON.stringify(next));
@@ -500,6 +547,44 @@ var page = signal("settings");
 var loading = signal(0);
 var loadedAt = signal(0);
 var buckets = signal([]);
+var openMode = signal(void 0);
+var isWideWindow = computed(() => openMode.value === "window" || openMode.value === "fullscreen");
+var sparkline24h = signal([]);
+var canTrayContent = signal(false);
+var canTrayContentIcon = signal(false);
+var canNotchActivity = signal(false);
+var canNotchSetState = signal(false);
+var canOpenSettings = signal(false);
+var capsInit = null;
+function initCapabilities() {
+	if (capsInit) return capsInit;
+	if (typeof $metrix === "undefined" || typeof $metrix.caniuse !== "function") {
+		capsInit = Promise.resolve();
+		return capsInit;
+	}
+	const probe = (name) => $metrix.caniuse?.(name).catch(() => false) ?? Promise.resolve(false);
+	capsInit = Promise.all([
+		probe("render.tray.content"),
+		probe("render.tray.content.icon"),
+		probe("render.notch.activity"),
+		probe("notch.setState"),
+		probe("settings.open")
+	]).then(([trayContent, trayIcon, notchAct, notchState, settingsOpen]) => {
+		batch(() => {
+			canTrayContent.value = trayContent;
+			canTrayContentIcon.value = trayIcon;
+			canNotchActivity.value = notchAct;
+			canNotchSetState.value = notchState;
+			canOpenSettings.value = settingsOpen;
+		});
+		$metrix.invalidate();
+	});
+	return capsInit;
+}
+function openHostSettings() {
+	if (!canOpenSettings.value) return;
+	$metrix.settings?.open({ section: "inputs" }).catch(() => {});
+}
 var gen = 0;
 var controller = null;
 var rangeCache = /* @__PURE__ */ new Map();
@@ -513,6 +598,7 @@ function back() {
 	page.value = "site";
 }
 function initEndpoints(env) {
+	if (env && "openMode" in env && openMode.value !== env.openMode) openMode.value = env.openMode;
 	const inputs = env?.inputs ?? {};
 	const rawHost = inputs.host;
 	const rawProject = inputs.projectId;
@@ -531,6 +617,8 @@ function initEndpoints(env) {
 	if (controller) controller.abort();
 	controller = null;
 	rangeCache.clear();
+	sparkline24h.value = [];
+	activeSpike.value = null;
 	alertLatched = false;
 	batch(() => {
 		site.value = emptySite();
@@ -644,25 +732,50 @@ function launchRefreshLive() {
 	launch(refreshLive());
 }
 function evaluateAlert(n) {
-	if (!cfg.value.notifyEnabled) return;
+	const wantNotif = cfg.value.notifyEnabled;
+	const wantNotch = cfg.value.notchSpikeAlert && canNotchActivity.value;
+	if (!wantNotif && !wantNotch) return;
 	if (n <= cfg.value.notifyThreshold) {
 		alertLatched = false;
+		if (activeSpike.value) {
+			activeSpike.value = null;
+			$metrix.invalidate();
+		}
 		return;
 	}
 	if (alertLatched) return;
 	alertLatched = true;
-	if (typeof Notification !== "function") return;
-	const body = fill(tr("Above {threshold} in project {project}."), {
-		threshold: cfg.value.notifyThreshold,
-		project: session.project
-	});
-	try {
-		new Notification(`PostHog · ${fill(tr("{n} online"), { n })}`, {
-			body,
-			tag: "live-visitors",
-			silent: true
+	if (wantNotif && typeof Notification === "function") {
+		const body = fill(tr("Above {threshold} in project {project}."), {
+			threshold: cfg.value.notifyThreshold,
+			project: session.project
 		});
-	} catch {}
+		try {
+			new Notification(`PostHog · ${fill(tr("{n} online"), { n })}`, {
+				body,
+				tag: "live-visitors",
+				silent: true
+			});
+		} catch {}
+	}
+	if (wantNotch) {
+		activeSpike.value = {
+			id: `spike-${Date.now()}`,
+			live: n,
+			topEvent: site.value.events?.[0]?.x || null,
+			topPage: site.value.pages?.[0]?.x || null,
+			expiresAt: Date.now() + 12e4
+		};
+		$metrix.invalidate();
+		if (cfg.value.notchSpikeExpand && canNotchSetState.value) $metrix.notch?.setState("expanded", { durationMs: 8e3 }).catch(() => {});
+	}
+}
+async function hourlyVisitors(now, signal) {
+	const [from, , buckets] = spanWindow(SPANS[0], new Date(now));
+	return bucketize((await series(SPANS[0], from, now, signal)).map((row) => ({
+		x: row.x,
+		y: row.users
+	})), buckets, true);
 }
 async function refresh() {
 	if (!configured()) return;
@@ -685,6 +798,7 @@ async function refresh() {
 		top("pages", "properties.$pathname", "count()", pv, from, now, sig),
 		top("referrers", "properties.$referring_domain", "uniq(person_id)", pv, from, now, sig)
 	]);
+	const hourly = currentGen === gen && !sp.hours && canTrayContent.value && cfg.value.trayStyle === "sparkline" ? await hourlyVisitors(now, sig).catch(() => []) : [];
 	clearTimeout(timer);
 	if (currentGen !== gen) return;
 	controller = null;
@@ -712,6 +826,7 @@ async function refresh() {
 		next.views = bucketize(pts("views"), bks, sp.hours);
 		next.seriesAvailable = true;
 	}
+	sparkline24h.value = sp.hours ? next.users ?? [] : hourly;
 	next.events = res[2].status === "fulfilled" ? res[2].value : prevSite.events ?? [];
 	next.pages = res[3].status === "fulfilled" ? res[3].value : prevSite.pages ?? [];
 	next.referrers = res[4].status === "fulfilled" ? res[4].value : prevSite.referrers ?? [];
@@ -1119,15 +1234,21 @@ function Problem(props) {
 		textColor: K.muted,
 		textAlign: "center",
 		lineHeight: 1.35
-	}), C("Row", { margin: [
-		6,
-		0,
-		0,
-		0
-	] }, C("Button", {
+	}), C("Row", {
+		gap: 8,
+		margin: [
+			6,
+			0,
+			0,
+			0
+		]
+	}, C("Button", {
 		key: "retry",
 		onClick: launchRefresh
-	}, tr("Try again"))));
+	}, tr("Try again")), canOpenSettings.value ? C("Button", {
+		key: "host-settings",
+		onClick: openHostSettings
+	}, tr("Open Settings")) : null));
 }
 var ratio = (a, b) => b ? a / b : 0;
 function metricCells(s) {
@@ -1354,7 +1475,15 @@ function SitePage() {
 		grow: 1,
 		shrink: 1,
 		minWidth: 0
-	})) : null, !s.loaded || s.statsAvailable ? metricsGrid(s) : null, !s.loaded || s.seriesAvailable ? C(DetailChart, {
+	})) : null, ...isWideWindow.value ? [C("Row", {
+		gap: 20,
+		alignItems: "start",
+		fillWidth: true
+	}, C("Column", {
+		grow: 1,
+		minWidth: 0,
+		gap: 18
+	}, !s.loaded || s.statsAvailable ? metricsGrid(s) : null, !s.loaded || s.seriesAvailable ? C(DetailChart, {
 		s,
 		series: [{
 			name: tr("Pageviews"),
@@ -1365,7 +1494,11 @@ function SitePage() {
 			key: "users",
 			color: K.accent
 		}]
-	}) : null, C(Breakdown, {
+	}) : null), C("Column", {
+		width: 280,
+		shrink: 0,
+		gap: 18
+	}, C(Breakdown, {
 		k: "events",
 		title: tr("Events"),
 		unit: tr("Count"),
@@ -1383,7 +1516,42 @@ function SitePage() {
 		unit: tr("Users"),
 		icon: ICON.source,
 		rows: referrers
-	}))];
+	})))] : [
+		!s.loaded || s.statsAvailable ? metricsGrid(s) : null,
+		!s.loaded || s.seriesAvailable ? C(DetailChart, {
+			s,
+			series: [{
+				name: tr("Pageviews"),
+				key: "views",
+				color: K.viewsBar
+			}, {
+				name: tr("Users"),
+				key: "users",
+				color: K.accent
+			}]
+		}) : null,
+		C(Breakdown, {
+			k: "events",
+			title: tr("Events"),
+			unit: tr("Count"),
+			icon: ICON.zap,
+			rows: s.events
+		}),
+		C(Breakdown, {
+			k: "pages",
+			title: tr("Pages"),
+			unit: tr("Views"),
+			icon: ICON.page,
+			rows: s.pages
+		}),
+		C(Breakdown, {
+			k: "referrers",
+			title: tr("Referrers"),
+			unit: tr("Users"),
+			icon: ICON.source,
+			rows: referrers
+		})
+	])];
 }
 function Mark(props) {
 	return C("Column", {
@@ -1455,8 +1623,31 @@ function SettingsPage() {
 			fontSize: 12,
 			textColor: K.muted,
 			lineHeight: 1.4
-		})
-	]), section(tr("Notifications"), [
+		}),
+		canOpenSettings.value ? C("Row", { margin: [
+			8,
+			0,
+			0,
+			0
+		] }, C("Button", {
+			key: "open-host-settings",
+			variant: "primary",
+			onClick: openHostSettings
+		}, TX(tr("Open Settings")))) : null
+	]), canTrayContent.value ? section(tr("Menu Bar"), [C("Segmented", {
+		key: "tray-style",
+		items: [{
+			label: tr("Count only"),
+			value: "count"
+		}, {
+			label: tr("Count + 24h sparkline"),
+			value: "sparkline"
+		}],
+		value: cfg.value.trayStyle,
+		label: tr("Menu bar style"),
+		alignSelf: "start",
+		onChange: (v) => patchCfg({ trayStyle: v === "count" ? "count" : "sparkline" })
+	})]) : null, section(tr("Notifications"), [
 		C("Row", {
 			gap: 8,
 			alignItems: "center"
@@ -1472,6 +1663,34 @@ function SettingsPage() {
 			value: cfg.value.notifyEnabled,
 			onChange: (value) => patchCfg({ notifyEnabled: Boolean(value) })
 		})),
+		canNotchActivity.value ? C("Row", {
+			gap: 8,
+			alignItems: "center"
+		}, TX(tr("Notch spike alert"), {
+			grow: 1,
+			shrink: 1,
+			minWidth: 0
+		}), C("Switch", {
+			key: "notch-spike-enabled",
+			label: tr("Show a Notch activity pill when live users exceed the threshold"),
+			shrink: 0,
+			value: cfg.value.notchSpikeAlert,
+			onChange: (value) => patchCfg({ notchSpikeAlert: value })
+		})) : null,
+		canNotchActivity.value && cfg.value.notchSpikeAlert && canNotchSetState.value ? C("Row", {
+			gap: 8,
+			alignItems: "center"
+		}, TX(tr("Auto-expand Notch on spike"), {
+			grow: 1,
+			shrink: 1,
+			minWidth: 0
+		}), C("Switch", {
+			key: "notch-spike-expand",
+			label: tr("Auto-expand Notch on spike"),
+			shrink: 0,
+			value: cfg.value.notchSpikeExpand,
+			onChange: (value) => patchCfg({ notchSpikeExpand: value })
+		})) : null,
 		C("Row", {
 			gap: 8,
 			alignItems: "center"
@@ -1517,7 +1736,7 @@ function panelTree() {
 		props: {
 			fontSize: 13,
 			textColor: K.text,
-			preferredWidth: PANEL_W,
+			preferredWidth: isWideWindow.value ? 760 : PANEL_W,
 			fill: true,
 			minWidth: 0,
 			minHeight: 0,
@@ -1730,11 +1949,37 @@ function notchExpanded(d, live) {
 		textAlign: "center",
 		singleLine: false
 	}));
+	const spike = activeSpike.value && activeSpike.value.expiresAt > Date.now() ? activeSpike.value : null;
+	const spikeDetail = spike?.topEvent || spike?.topPage;
 	return widgetNode("Column", {
 		gap: 12,
 		padding: [10, 14],
 		fillWidth: true
-	}, widgetNode("Row", {
+	}, spike ? widgetNode("Row", {
+		gap: 8,
+		padding: [6, 10],
+		radius: 8,
+		background: K.hover,
+		alignItems: "center",
+		fillWidth: true,
+		cursor: "pointer",
+		onClick: () => {
+			back();
+			$metrix.panel?.open().catch(() => {});
+		}
+	}, notchText(tr("Traffic spike"), {
+		fontSize: 11,
+		fontWeight: 600,
+		textColor: K.up
+	}), notchText(fill(tr("{n} online"), { n: count(spike.live) }), {
+		fontSize: 12,
+		fontWeight: 600,
+		grow: 1,
+		minWidth: 0
+	}), spikeDetail ? notchText(spikeDetail, {
+		fontSize: 11,
+		textColor: K.muted
+	}) : null) : null, widgetNode("Row", {
 		gap: 8,
 		alignItems: "center",
 		fillWidth: true
@@ -1784,6 +2029,7 @@ function notchExpanded(d, live) {
 }
 function notchTree(d) {
 	const live = d.live !== null && Number.isFinite(d.live) ? d.live : null;
+	const spike = canNotchActivity.value && activeSpike.value && activeSpike.value.expiresAt > Date.now() ? activeSpike.value : null;
 	return {
 		compact: {
 			leading: notchMark(16),
@@ -1794,16 +2040,78 @@ function notchTree(d) {
 			})
 		},
 		minimal: notchMark(15),
-		expanded: $metrix.outputs?.().notch === "expanded" ? notchExpanded(d, live) : void 0
+		expanded: $metrix.outputs?.().notch === "expanded" ? notchExpanded(d, live) : void 0,
+		...spike ? { activity: {
+			id: spike.id,
+			expiresAt: spike.expiresAt
+		} } : {}
+	};
+}
+function trayContentNode(live) {
+	if (!canTrayContent.value || cfg.value.trayStyle !== "sparkline") return void 0;
+	const series = sparkline24h.value;
+	const label = count(live);
+	const showIcon = canTrayContentIcon.value;
+	const showChart = series.length >= 2;
+	const textW = Math.max(16, label.length * 8 + 4);
+	const width = Math.min(240, Math.max(24, (showIcon ? 18 : 0) + textW + (showChart ? 42 : 0) + 6));
+	const children = [];
+	if (showIcon) children.push({
+		type: "Icon",
+		props: {
+			svg: BRAND,
+			fontSize: 13,
+			width: 13,
+			height: 13
+		},
+		children: []
+	});
+	children.push({
+		type: "Text",
+		props: {
+			text: label,
+			fontSize: 12,
+			fontWeight: 600
+		},
+		children: []
+	});
+	if (showChart) children.push({
+		type: "Chart",
+		props: {
+			type: "area",
+			width: 38,
+			height: 16,
+			strokeWidth: 1.5,
+			series: [{
+				name: "24h",
+				points: series.map((y, x) => ({
+					x,
+					y: Number.isFinite(y) ? y : 0
+				}))
+			}]
+		},
+		children: []
+	});
+	return {
+		type: "Row",
+		props: {
+			width,
+			height: 22,
+			gap: 4,
+			alignItems: "center"
+		},
+		children
 	};
 }
 function trayTree() {
 	const live = site.value.live;
 	const on = configured() && live !== null;
+	const content = on ? trayContentNode(live) : void 0;
 	return {
 		icon: `data:image/svg+xml,${encodeURIComponent(BRAND)}`,
 		iconTemplate: true,
 		title: on ? count(live) : "",
+		...content ? { content } : {},
 		tooltip: on ? fill(tr(live === 1 ? "{n} user online" : "{n} users online"), { n: count(live) }) : "PostHog",
 		error: site.value.err,
 		menu: [{
@@ -1816,11 +2124,11 @@ function trayTree() {
 	};
 }
 // src/index.ts
-var liveTimer = null;
 async function scheduled(env) {
 	initEndpoints(env);
-	if (liveTimer === null) liveTimer = setInterval(launchRefreshLive, 6e4);
-	if (!env.reason || env.reason === "initial") await refresh();
+	await initCapabilities();
+	if (env.reason === "interval" && loadedAt.value && Date.now() - loadedAt.value < 3e5) launchRefreshLive();
+	else if (!env.reason || env.reason === "initial") await refresh();
 	else launchRefresh();
 }
 function render(env) {
@@ -1845,7 +2153,7 @@ async function event(name, payload) {
 	}
 	if (name !== "lifecycle") return;
 	if (payload?.type === "start") {
-		await initLocale();
+		await Promise.all([initLocale(), initCapabilities()]);
 		return;
 	}
 	if (payload?.type === "expand" && configured() && stale() && loading.value === 0) launchRefresh();

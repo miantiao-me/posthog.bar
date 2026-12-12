@@ -1,12 +1,16 @@
+export type OpenMode = "flyout" | "dialog" | "window" | "fullscreen";
+
 export interface MetrixEnv {
   id?: string;
   title?: string;
   reason?: string;
+  openMode?: OpenMode;
   inputs?: Record<string, unknown>;
 }
 
 export interface MetrixEventPayload {
   type?: string;
+  id?: string;
   tag?: string;
 }
 
@@ -19,7 +23,15 @@ declare global {
     readonly platform?: string;
     readonly timeZone?: string;
     readonly panel?: {
-      open(): Promise<void>;
+      open(): Promise<unknown>;
+    };
+    readonly settings?: {
+      open(options?: {
+        section?: "inputs" | "privacy" | "presentation" | "inbox";
+      }): Promise<unknown>;
+    };
+    readonly notch?: {
+      setState(state: "expanded" | "collapsed", options?: { durationMs?: number }): Promise<string>;
     };
     secret(name: string): string | undefined;
     invalidate(): void;

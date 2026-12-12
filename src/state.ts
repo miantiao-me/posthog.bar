@@ -1,7 +1,7 @@
-import { batch, signal } from "@preact/signals";
+import { batch, computed, signal } from "@preact/signals";
 import { bucketize, SPANS, spanWindow } from "./format.ts";
 import { fill, tr } from "./i18n.ts";
-import type { MetrixEnv } from "./metrix.d.ts";
+import type { MetrixEnv, OpenMode } from "./metrix.d.ts";
 
 export interface CounterStats {
   users: number;
@@ -34,6 +34,17 @@ export interface StoredConfig {
   range: number;
   notifyEnabled: boolean;
   notifyThreshold: number;
+  trayStyle: "count" | "sparkline";
+  notchSpikeAlert: boolean;
+  notchSpikeExpand: boolean;
+}
+
+export interface TrafficSpike {
+  id: string;
+  live: number;
+  topEvent: string | null;
+  topPage: string | null;
+  expiresAt: number;
 }
 
 export type Page = "site" | "settings";
@@ -66,7 +77,14 @@ interface SeriesRow {
 const EMPTY_COUNTERS: CounterStats = { users: 0, sessions: 0, pageviews: 0, events: 0 };
 
 function loadConfig(): StoredConfig {
-  const base: StoredConfig = { range: 0, notifyEnabled: false, notifyThreshold: 100 };
+  const base: StoredConfig = {
+    range: 0,
+    notifyEnabled: false,
+    notifyThreshold: 100,
+    trayStyle: "sparkline",
+    notchSpikeAlert: true,
+    notchSpikeExpand: false,
+  };
   try {
     const parsed = JSON.parse(localStorage.getItem("posthog.cfg") || "{}") as Partial<StoredConfig>;
     Object.assign(base, parsed);
@@ -78,20 +96,29 @@ function loadConfig(): StoredConfig {
   if (!Number.isSafeInteger(base.notifyThreshold) || base.notifyThreshold < 0) {
     base.notifyThreshold = 100;
   }
+  base.trayStyle = base.trayStyle === "count" ? "count" : "sparkline";
+  base.notchSpikeAlert = base.notchSpikeAlert !== false;
+  base.notchSpikeExpand = base.notchSpikeExpand === true;
   return base;
 }
 
 export const cfg = signal<StoredConfig>(loadConfig());
 
 let alertLatched = false;
+export const activeSpike = signal<TrafficSpike | null>(null);
 export const notifyDraft = signal(String(cfg.value.notifyThreshold));
 export const notifyError = signal("");
 
 export function patchCfg(patch: Partial<StoredConfig>): void {
   const old = cfg.value;
   const next: StoredConfig = { ...old, ...patch };
-  if (old.notifyEnabled !== next.notifyEnabled || old.notifyThreshold !== next.notifyThreshold) {
+  if (
+    old.notifyEnabled !== next.notifyEnabled ||
+    old.notchSpikeAlert !== next.notchSpikeAlert ||
+    old.notifyThreshold !== next.notifyThreshold
+  ) {
     alertLatched = false;
+    activeSpike.value = null;
   }
   cfg.value = next;
   try {
@@ -143,6 +170,52 @@ export const page = signal<Page>("settings");
 export const loading = signal(0);
 export const loadedAt = signal(0);
 export const buckets = signal<Date[]>([]);
+export const openMode = signal<OpenMode | undefined>(undefined);
+export const isWideWindow = computed(
+  () => openMode.value === "window" || openMode.value === "fullscreen",
+);
+export const sparkline24h = signal<number[]>([]);
+
+export const canTrayContent = signal(false);
+export const canTrayContentIcon = signal(false);
+export const canNotchActivity = signal(false);
+export const canNotchSetState = signal(false);
+export const canOpenSettings = signal(false);
+
+let capsInit: Promise<void> | null = null;
+
+export function initCapabilities(): Promise<void> {
+  if (capsInit) return capsInit;
+  if (typeof $metrix === "undefined" || typeof $metrix.caniuse !== "function") {
+    capsInit = Promise.resolve();
+    return capsInit;
+  }
+  const probe = (name: string): Promise<boolean> =>
+    $metrix.caniuse?.(name).catch(() => false) ?? Promise.resolve(false);
+  capsInit = Promise.all([
+    probe("render.tray.content"),
+    probe("render.tray.content.icon"),
+    probe("render.notch.activity"),
+    probe("notch.setState"),
+    probe("settings.open"),
+  ]).then(([trayContent, trayIcon, notchAct, notchState, settingsOpen]) => {
+    batch(() => {
+      canTrayContent.value = trayContent;
+      canTrayContentIcon.value = trayIcon;
+      canNotchActivity.value = notchAct;
+      canNotchSetState.value = notchState;
+      canOpenSettings.value = settingsOpen;
+    });
+    $metrix.invalidate();
+  });
+  return capsInit;
+}
+
+export function openHostSettings(): void {
+  if (!canOpenSettings.value) return;
+  void $metrix.settings?.open({ section: "inputs" }).catch(() => {});
+}
+
 let gen = 0;
 let controller: AbortController | null = null;
 const rangeCache = new Map<number, RangeSnapshot>();
@@ -162,6 +235,9 @@ export function back(): void {
 
 // Restarts session state whenever the inputs or the secret change.
 export function initEndpoints(env?: MetrixEnv): void {
+  if (env && "openMode" in env && openMode.value !== env.openMode) {
+    openMode.value = env.openMode;
+  }
   const inputs = env?.inputs ?? {};
   const rawHost = inputs.host;
   const rawProject = inputs.projectId;
@@ -178,6 +254,8 @@ export function initEndpoints(env?: MetrixEnv): void {
   if (controller) controller.abort();
   controller = null;
   rangeCache.clear();
+  sparkline24h.value = [];
+  activeSpike.value = null;
   alertLatched = false;
   batch(() => {
     site.value = emptySite();
@@ -359,27 +437,57 @@ export function launchRefreshLive(): void {
 
 // Notifies once when live users rise above the threshold, and again only after falling back to it.
 export function evaluateAlert(n: number): void {
-  if (!cfg.value.notifyEnabled) return;
+  const wantNotif = cfg.value.notifyEnabled;
+  const wantNotch = cfg.value.notchSpikeAlert && canNotchActivity.value;
+  if (!wantNotif && !wantNotch) return;
   if (n <= cfg.value.notifyThreshold) {
     alertLatched = false;
+    if (activeSpike.value) {
+      activeSpike.value = null;
+      $metrix.invalidate();
+    }
     return;
   }
   if (alertLatched) return;
   alertLatched = true;
-  if (typeof Notification !== "function") return;
-  const body = fill(tr("Above {threshold} in project {project}."), {
-    threshold: cfg.value.notifyThreshold,
-    project: session.project,
-  });
-  try {
-    void new Notification(`PostHog · ${fill(tr("{n} online"), { n })}`, {
-      body,
-      tag: "live-visitors",
-      silent: true,
+  if (wantNotif && typeof Notification === "function") {
+    const body = fill(tr("Above {threshold} in project {project}."), {
+      threshold: cfg.value.notifyThreshold,
+      project: session.project,
     });
-  } catch {
-    // Ignore notification errors on unsupported hosts.
+    try {
+      void new Notification(`PostHog · ${fill(tr("{n} online"), { n })}`, {
+        body,
+        tag: "live-visitors",
+        silent: true,
+      });
+    } catch {
+      // Ignore notification errors on unsupported hosts.
+    }
   }
+  if (wantNotch) {
+    activeSpike.value = {
+      id: `spike-${Date.now()}`,
+      live: n,
+      topEvent: site.value.events?.[0]?.x || null,
+      topPage: site.value.pages?.[0]?.x || null,
+      expiresAt: Date.now() + 120_000,
+    };
+    $metrix.invalidate();
+    if (cfg.value.notchSpikeExpand && canNotchSetState.value) {
+      void $metrix.notch?.setState("expanded", { durationMs: 8000 }).catch(() => {});
+    }
+  }
+}
+
+async function hourlyVisitors(now: number, signal: AbortSignal): Promise<number[]> {
+  const [from, , buckets] = spanWindow(SPANS[0], new Date(now));
+  const rows = await series(SPANS[0], from, now, signal);
+  return bucketize(
+    rows.map((row) => ({ x: row.x, y: row.users })),
+    buckets,
+    true,
+  );
 }
 
 export async function refresh(): Promise<void> {
@@ -403,6 +511,10 @@ export async function refresh(): Promise<void> {
     top("pages", "properties.$pathname", "count()", pv, from, now, sig),
     top("referrers", "properties.$referring_domain", "uniq(person_id)", pv, from, now, sig),
   ]);
+  const hourly =
+    currentGen === gen && !sp.hours && canTrayContent.value && cfg.value.trayStyle === "sparkline"
+      ? await hourlyVisitors(now, sig).catch(() => [])
+      : [];
   clearTimeout(timer);
   if (currentGen !== gen) return;
   controller = null;
@@ -430,6 +542,7 @@ export async function refresh(): Promise<void> {
     next.views = bucketize(pts("views"), bks, sp.hours);
     next.seriesAvailable = true;
   }
+  sparkline24h.value = sp.hours ? (next.users ?? []) : hourly;
 
   next.events = res[2].status === "fulfilled" ? res[2].value : (prevSite.events ?? []);
   next.pages = res[3].status === "fulfilled" ? res[3].value : (prevSite.pages ?? []);

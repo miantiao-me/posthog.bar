@@ -17,7 +17,7 @@ Track [PostHog](https://posthog.com/) product analytics, live active users, even
 
 ## Install & Connect
 
-1. Requires **Metrix.Bar 0.3.0+**. Download [posthog.bar](dist/posthog.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
+1. Requires **Metrix.Bar 0.4.1+**. Download [posthog.bar](dist/posthog.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
 2. Open the dashboard settings in Metrix.Bar and enter:
    - **Host**: `https://us.posthog.com`, `https://eu.posthog.com`, or your self-hosted PostHog URL.
    - **Project ID**: Your numeric ID from Project Settings → [Variables](https://us.posthog.com/settings/project#variables).

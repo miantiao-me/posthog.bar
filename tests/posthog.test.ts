@@ -430,3 +430,23 @@ test("configures live user threshold in settings, sends silent latched notificat
   assert.match(collectText(view.panel), /Project 7/);
   assert.doesNotMatch(collectText(view.panel), /Live user alerts/);
 });
+
+test("keeps the tray on 24 hourly points when starting in the 7D range", async () => {
+  setupHost({ secret: "phx_test_key" });
+  const api = mockPostHogFetch();
+  const env = { inputs: { host: "https://us.posthog.com", projectId: "42" } };
+  vi.resetModules();
+  const { event, render, scheduled } = await import("../src/index.ts");
+  const state = await import("../src/state.ts");
+  state.patchCfg({ range: 1 });
+  Object.assign($metrix, { caniuse: async () => true });
+  await event("lifecycle", { type: "start" });
+  await scheduled(env);
+  const view = render(env);
+  const chart = findNode(view.tray.content, (n) => n.type === "Chart");
+  assert.ok(chart);
+  const series = chart.props.series as { points: unknown[] }[];
+  assert.equal(series[0].points.length, 24);
+  assert.ok(api.queries.some((q) => q.sql.includes("toStartOfDay")));
+  assert.ok(api.queries.some((q) => q.sql.includes("toStartOfHour")));
+});

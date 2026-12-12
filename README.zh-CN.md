@@ -17,7 +17,7 @@
 
 ## 安装与连接
 
-1. 需要 **Metrix.Bar 0.3.0+**。下载 [posthog.bar](dist/posthog.bar?raw=1) 并导入 [Metrix.Bar](https://metrix.bar/)。
+1. 需要 **Metrix.Bar 0.4.1+**。下载 [posthog.bar](dist/posthog.bar?raw=1) 并导入 [Metrix.Bar](https://metrix.bar/)。
 2. 打开 Metrix.Bar 中的看板设置并填写：
    - **主机地址**：`https://us.posthog.com`、`https://eu.posthog.com` 或自托管 PostHog URL。
    - **项目 ID**：Project Settings → [Variables](https://us.posthog.com/settings/project#variables) 中的数字 ID。
