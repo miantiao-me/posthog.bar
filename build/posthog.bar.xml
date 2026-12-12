@@ -11,7 +11,8 @@
      title="PostHog"
      refresh="1m"
      pause-on-battery="true"
-     material="glass">
+     open-mode="flyout" window-style="standard"
+     material="solid">
 
   <locale lang="zh-Hans" description="使用 PostHog 跟踪产品分析与事件数据。" />
   <locale lang="zh-Hant" description="使用 PostHog 追蹤產品分析與事件資料。" />
@@ -64,7 +65,7 @@
     <locale lang="ko"><![CDATA[query 읽기 권한이 있는 PostHog 개인 API 키와 숫자 형식의 프로젝트 ID가 필요합니다. User Settings → Personal API keys에서 키를 만들고 Project Settings → Variables에서 프로젝트 ID를 확인한 뒤, "호스트"에서 리전(US, EU 또는 자체 호스팅 오리진)을 선택하세요.]]></locale>
   </docs>
 
-  <script apis="app localStorage notification shell"><![CDATA[
+  <script apis="app match-media localStorage notification shell"><![CDATA[
 __WORKER__
 ]]></script>
 </bar>

@@ -4,6 +4,8 @@ export type Locale = "en" | "zh-Hans" | "zh-Hant" | "ja" | "ko";
 
 const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
   "zh-Hans": {
+    "Nothing in this range": "此时间范围内没有数据",
+    Metrics: "指标",
     Above: "高于",
     "Above {threshold} in project {project}.": "项目 {project} 超过 {threshold}。",
     "Add the host, project ID and a personal API key with query read access in this dashboard's inputs.":
@@ -68,6 +70,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "{n} users online": "{n} 位用户在线",
   },
   "zh-Hant": {
+    "Nothing in this range": "此時間範圍內沒有資料",
+    Metrics: "指標",
     Above: "高於",
     "Above {threshold} in project {project}.": "專案 {project} 超過 {threshold}。",
     "Add the host, project ID and a personal API key with query read access in this dashboard's inputs.":
@@ -132,6 +136,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "{n} users online": "{n} 位使用者在線",
   },
   ja: {
+    "Nothing in this range": "この期間にはデータがありません",
+    Metrics: "指標",
     Above: "しきい値",
     "Above {threshold} in project {project}.":
       "プロジェクト {project} で {threshold} を超えました。",
@@ -201,6 +207,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "{n} users online": "{n} 人のユーザーがオンライン",
   },
   ko: {
+    "Nothing in this range": "이 기간에는 데이터가 없습니다",
+    Metrics: "지표",
     Above: "기준",
     "Above {threshold} in project {project}.":
       "프로젝트 {project}에서 {threshold}을(를) 넘었습니다.",

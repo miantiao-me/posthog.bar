@@ -1,8 +1,15 @@
+import { count, percent } from "../src/format.ts";
 import assert from "node:assert/strict";
 import { beforeEach, test, vi } from "vite-plus/test";
 import type { TreeNode } from "../src/bridge.ts";
 import { event, render, scheduled } from "../src/index.ts";
 import { notifyDraft, notifyError, patchCfg } from "../src/state.ts";
+
+const media = vi.hoisted(() => {
+  const query = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal("matchMedia", () => query);
+  return query;
+});
 
 function collectText(node: TreeNode | string | null | undefined): string {
   if (!node) return "";
@@ -239,17 +246,67 @@ test("runs HogQL queries with timezone, renders metrics/charts/breakdowns and Ic
   assert.match(panelText, /Project 42/);
   assert.match(panelText, /12 online/);
   assert.match(panelText, /1,200/);
-  assert.match(panelText, /5,400/);
-  assert.match(panelText, /14\.4k/);
-  assert.match(panelText, /3\.0/);
-  assert.match(panelText, /12\.0/);
+  const colors = new Set<string>();
+  for (const dark of [true, false]) {
+    media.matches = dark;
+    media.dispatchEvent(new Event("change"));
+    await Promise.resolve();
+    const themed = render(env);
+    const chart = findNode(themed.panel, (n) => n.type === "Chart");
+    assert.equal(themed.panel.props.theme, dark ? "vantablack" : "white");
+    assert.ok(chart);
+    const accent = (chart.props.series as { color: string }[]).at(-1)!.color;
+    colors.add(accent);
+    assert.match(accent ?? "", /^#[0-9a-f]{6}$/i);
+    const mark = findNode(themed.panel, (n) => n.type === "Icon" && !!n.props.svg);
+    assert.equal(mark?.props.textColor, accent);
+    for (const widget of Object.values(themed.widget)) {
+      const trend = findNode(widget, (n) => n.type === "Chart");
+      assert.ok(trend);
+      assert.equal(trend.props.type, "bar");
+      assert.equal(trend.props.strokeWidth, undefined);
+      const series = (trend.props.series as { points: number[]; color: string }[])[0];
+      assert.equal(series.points.length, 24);
+      if (series.points.some((value) => value > 0)) assert.equal(series.color, accent);
+    }
+  }
+  assert.equal(colors.size, 2);
+  const tabs = findNode(view.panel, (n) => n.type === "TabsBase");
+  assert.ok(tabs && typeof tabs.props.onChange === "function");
+  const changeTab = tabs.props.onChange as (index: number) => void;
+  const readTab = async (index: number, icon?: string) => {
+    changeTab(index);
+    await Promise.resolve();
+    const panel = render(env).panel;
+    if (icon) assert.ok(findNode(panel, (n) => n.type === "Icon" && n.props.name === icon));
+    return collectText(panel);
+  };
+  const row = findNode(
+    view.panel,
+    (n) => n.type === "ButtonBase" && n.props.tooltip === "signup_clicked · 310",
+  );
+  assert.ok(row && typeof row.props.onClick === "function");
+  (row.props.onClick as () => void)();
+  await Promise.resolve();
+  assert.match(collectText(render(env).panel), /310/);
   assert.match(panelText, /signup_clicked/);
-  assert.match(panelText, /\/pricing/);
-  assert.match(panelText, /Direct/);
-  assert.match(panelText, /github\.com/);
+  assert.match(panelText, /14\.4k/);
+  assert.doesNotMatch(panelText, /\/pricing/);
+  assert.match(await readTab(1, "ri:file-text-line"), /\/pricing/);
+  const sources = await readTab(2, "ri:links-line");
+  assert.match(sources, /Direct/);
+  assert.match(sources, /github\.com/);
+  const metrics = await readTab(3);
+  assert.match(metrics, /5,400/);
+  assert.match(metrics, /3\.0/);
+  assert.match(metrics, /12\.0/);
+  assert.equal(queries.length, 5);
+  changeTab(0);
 
   const chart = findNode(view.panel, (n) => n.type === "Chart");
   assert.ok(chart);
+  assert.equal(chart.props.xKind, "time");
+  assert.deepEqual(chart.props.axes, { x: true, y: false });
   assert.equal(chart.props.label, "Users and pageviews by hour");
 
   for (const iconName of [
@@ -258,8 +315,6 @@ test("runs HogQL queries with timezone, renders metrics/charts/breakdowns and Ic
     "ri:settings-3-line",
     "ri:arrow-up-line",
     "ri:flashlight-line",
-    "ri:file-text-line",
-    "ri:links-line",
   ]) {
     assert.ok(
       findNode(view.panel, (n) => n.type === "Icon" && n.props.name === iconName),
@@ -268,9 +323,9 @@ test("runs HogQL queries with timezone, renders metrics/charts/breakdowns and Ic
   }
 
   // Switch range to 7D and verify daily timezone query.
-  const segmented = findNode(view.panel, (n) => n.type === "Segmented");
+  const segmented = findNode(view.panel, (n) => n.type === "SegmentedBase");
   assert.ok(segmented && typeof segmented.props.onChange === "function");
-  (segmented.props.onChange as (value: string) => void)("7D");
+  (segmented.props.onChange as (value: number) => void)(1);
   await vi.waitFor(() => {
     const dailySeries = queries.find(
       (q) => q.name === "metrixbar series" && q.sql.includes("toStartOfDay"),
@@ -316,10 +371,18 @@ test("renders macOS/Windows widgets and compact/minimal/expanded notch views", a
   host.setPlatform("windows");
   const winView = render(env);
   assert.ok(
-    findNode(winView.widget.small, (n) => n.type === "Column" && n.props.width === 112),
+    findNode(
+      winView.widget.small,
+      (n) =>
+        n.type === "Row" &&
+        n.children.some((child) => typeof child !== "string" && child.type === "Chart"),
+    ),
     "expected Windows small widget horizontal layout",
   );
-  assert.match(collectText(winView.widget.medium), /Sessions/);
+  assert.match(collectText(winView.widget.medium), /1,200/);
+  assert.match(collectText(winView.widget.medium), /18 online/);
+  assert.ok(findNode(winView.widget.medium, (n) => n.type === "Chart"));
+  assert.match(collectText(winView.widget.large), /Sessions/);
   assert.match(collectText(winView.widget.large), /Top pages/);
 });
 
@@ -373,10 +436,10 @@ test("configures live user threshold in settings, sends silent latched notificat
   );
 
   // Invalid threshold displays validation error.
-  let input = findNode(view.panel, (n) => n.type === "TextInput");
+  let input = findNode(view.panel, (n) => n.type === "TextInputBase");
   assert.ok(input && typeof input.props.onChange === "function");
   (input.props.onChange as (v: string) => void)("-3");
-  let saveBtn = findNode(view.panel, (n) => n.type === "Button");
+  let saveBtn = findNode(view.panel, (n) => n.key === "notify-save");
   assert.ok(saveBtn && typeof saveBtn.props.onClick === "function");
   (saveBtn.props.onClick as () => void)();
   await Promise.resolve();
@@ -384,16 +447,16 @@ test("configures live user threshold in settings, sends silent latched notificat
   assert.match(collectText(view.panel), /Enter a non-negative whole number\./);
 
   // Save valid threshold (10) and enable live user alerts.
-  input = findNode(view.panel, (n) => n.type === "TextInput");
+  input = findNode(view.panel, (n) => n.type === "TextInputBase");
   assert.ok(input && typeof input.props.onChange === "function");
   (input.props.onChange as (v: string) => void)("10");
-  saveBtn = findNode(view.panel, (n) => n.type === "Button");
+  saveBtn = findNode(view.panel, (n) => n.key === "notify-save");
   assert.ok(saveBtn && typeof saveBtn.props.onClick === "function");
   (saveBtn.props.onClick as () => void)();
   await Promise.resolve();
 
   view = render(env);
-  const toggle = findNode(view.panel, (n) => n.type === "Switch");
+  const toggle = findNode(view.panel, (n) => n.type === "SwitchBase");
   assert.ok(toggle && typeof toggle.props.onChange === "function");
   (toggle.props.onChange as (v: boolean) => void)(true);
   await Promise.resolve();
@@ -449,4 +512,70 @@ test("keeps the tray on 24 hourly points when starting in the 7D range", async (
   assert.equal(series[0].points.length, 24);
   assert.ok(api.queries.some((q) => q.sql.includes("toStartOfDay")));
   assert.ok(api.queries.some((q) => q.sql.includes("toStartOfHour")));
+});
+
+test("opens dashboard inputs from the connection prompt", async () => {
+  setupHost();
+  const open = vi.fn(async () => {});
+  Object.assign($metrix, { caniuse: async () => true, settings: { open } });
+  vi.resetModules();
+  const { event, render } = await import("../src/index.ts");
+  await event("lifecycle", { type: "start" });
+  const panel = render({ inputs: {} }).panel;
+  const button = findNode(panel, (n) => n.props.label === "Open Settings");
+  assert.ok(button && typeof button.props.onClick === "function");
+  button.props.onClick();
+  assert.deepEqual(open.mock.calls, [[{ section: "inputs" }]]);
+});
+
+test("persists segment choices and links validation to the threshold field", async () => {
+  const host = setupHost({ secret: "fixture-key" });
+  Object.assign($metrix, { caniuse: async () => true });
+  vi.resetModules();
+  const { event, render } = await import("../src/index.ts");
+  await event("lifecycle", { type: "start" });
+  const env = { inputs: { host: "https://analytics.example", projectId: "7" } };
+  const shortcuts = render(env).panel.props.shortcuts as Record<string, () => void>;
+  shortcuts["CmdOrCtrl+,"]();
+  const control = (key: string) => {
+    const node = findNode(render(env).panel, (n) => n.key === key);
+    assert.ok(node, key);
+    return node.props;
+  };
+  const styles = ["count", "sparkline"];
+  for (const [index, style] of styles.entries()) {
+    (control("tray-style").onChange as (index: number) => void)(index);
+    await Promise.resolve();
+    assert.equal(control("tray-style").value, index);
+    const saved = JSON.parse(host.storage.get("posthog.cfg") ?? "{}") as { trayStyle: string };
+    assert.equal(saved.trayStyle, style);
+  }
+  (control("notify-enabled").onChange as (enabled: boolean) => void)(true);
+  await Promise.resolve();
+  assert.equal(control("notify-enabled").value, true);
+  assert.equal(control("notify-save").disabled, true);
+  (control("notify-threshold").onChange as (value: string) => void)("-1");
+  await Promise.resolve();
+  assert.equal(control("notify-save").disabled, false);
+  (control("notify-save").onClick as () => void)();
+  await Promise.resolve();
+  const invalid = control("notify-threshold");
+  assert.equal(invalid.invalid, true);
+  assert.ok(findNode(render(env).panel, (n) => n.key === invalid.errorMessage && !!n.key));
+  (invalid.onSubmit as (value: string) => void)("42");
+  await Promise.resolve();
+  assert.equal(control("notify-threshold").invalid, false);
+  assert.equal(control("notify-save").disabled, true);
+  shortcuts.Escape();
+  await Promise.resolve();
+  assert.ok(findNode(render(env).panel, (n) => n.key === "range"));
+});
+
+test("keeps extreme counts and changes readable in compact views", () => {
+  assert.equal(count(0), "0");
+  assert.equal(count(1_200_000_000_000), "1.2T");
+  assert.equal(percent(100_000), "10M%");
+  assert.equal(percent(0.00001), "<0.1%");
+  assert.equal(count(Infinity), "—");
+  assert.equal(percent(NaN), "—");
 });
