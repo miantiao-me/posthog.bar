@@ -1,6 +1,6 @@
 {
   "name": "posthog-bar",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Track PostHog product analytics, live users, and events from the menu bar in Metrix.Bar.",
   "homepage": "https://github.com/miantiao-me/posthog.bar",
