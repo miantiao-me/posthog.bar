@@ -1,5 +1,5 @@
 import { batch, computed, signal } from "@preact/signals";
-import { bucketize, SPANS, spanWindow } from "./format.ts";
+import { bucketize, safeTimeZone, SPANS, spanWindow } from "./format.ts";
 import { fill, tr } from "./i18n.ts";
 import type { MetrixEnv, OpenMode } from "./metrix.d.ts";
 
@@ -104,10 +104,60 @@ function loadConfig(): StoredConfig {
 
 export const cfg = signal<StoredConfig>(loadConfig());
 
+export const isLinux = (): boolean =>
+  typeof $metrix !== "undefined" && $metrix.platform === "linux";
+
+export function normalizeHost(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const text = raw.trim();
+  if (!text) return "";
+  let parsed: URL;
+  try {
+    parsed = new URL(text);
+  } catch {
+    return "";
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+  if (parsed.username || parsed.password) return "";
+  if (parsed.search || parsed.hash) return "";
+  return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, "");
+}
+
+export function safeHttpURL(raw: string): string | null {
+  if (!raw) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+  if (parsed.username || parsed.password) return null;
+  return parsed.toString();
+}
+
 let alertLatched = false;
+let spikeTimer: ReturnType<typeof setTimeout> | null = null;
 export const activeSpike = signal<TrafficSpike | null>(null);
 export const notifyDraft = signal(String(cfg.value.notifyThreshold));
 export const notifyError = signal("");
+export const dismissedErr = signal("");
+export const hostInvalid = signal(false);
+
+function clearSpike(): void {
+  if (spikeTimer !== null) {
+    clearTimeout(spikeTimer);
+    spikeTimer = null;
+  }
+  if (activeSpike.value) {
+    activeSpike.value = null;
+    if (typeof $metrix !== "undefined") $metrix.invalidate();
+  }
+}
+
+export function dismissError(): void {
+  dismissedErr.value = site.value.err;
+}
 
 export function patchCfg(patch: Partial<StoredConfig>): void {
   const old = cfg.value;
@@ -118,13 +168,26 @@ export function patchCfg(patch: Partial<StoredConfig>): void {
     old.notifyThreshold !== next.notifyThreshold
   ) {
     alertLatched = false;
-    activeSpike.value = null;
+    clearSpike();
   }
   cfg.value = next;
   try {
     localStorage.setItem("posthog.cfg", JSON.stringify(next));
   } catch {
     // Ignore quota or disabled localStorage errors.
+  }
+  if (
+    old.trayStyle !== "sparkline" &&
+    next.trayStyle === "sparkline" &&
+    configured() &&
+    canTrayContent.value &&
+    sparkline24h.value.length < 2
+  ) {
+    if (SPANS[next.range].hours && site.value.seriesAvailable && site.value.users.length >= 2) {
+      sparkline24h.value = site.value.users;
+    } else {
+      launchRefreshSparkline();
+    }
   }
 }
 
@@ -218,12 +281,70 @@ export function openHostSettings(): void {
 
 let gen = 0;
 let controller: AbortController | null = null;
+let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+let liveController: AbortController | null = null;
+let liveTimer: ReturnType<typeof setTimeout> | null = null;
+let sparklineController: AbortController | null = null;
+let sparklineTimer: ReturnType<typeof setTimeout> | null = null;
 const rangeCache = new Map<number, RangeSnapshot>();
+
+function abortRefresh(): void {
+  if (refreshTimer !== null) {
+    clearTimeout(refreshTimer);
+    refreshTimer = null;
+  }
+  if (controller) {
+    controller.abort();
+    controller = null;
+  }
+}
+
+function abortLive(): void {
+  if (liveTimer !== null) {
+    clearTimeout(liveTimer);
+    liveTimer = null;
+  }
+  if (liveController) {
+    liveController.abort();
+    liveController = null;
+  }
+}
+
+function abortSparkline(): void {
+  if (sparklineTimer !== null) {
+    clearTimeout(sparklineTimer);
+    sparklineTimer = null;
+  }
+  if (sparklineController) {
+    sparklineController.abort();
+    sparklineController = null;
+  }
+}
+
+export function stop(): void {
+  gen++;
+  capsInit = null;
+  abortRefresh();
+  abortLive();
+  abortSparkline();
+  if (spikeTimer !== null) {
+    clearTimeout(spikeTimer);
+    spikeTimer = null;
+  }
+  loading.value = 0;
+}
 
 export const configured = (): boolean => Boolean(session.base && session.project && session.apiKey);
 export const sessionProject = (): string => session.project;
 export const dashboardURL = (): string =>
-  configured() ? `${session.base}/project/${encodeURIComponent(session.project)}` : "";
+  configured()
+    ? (safeHttpURL(`${session.base}/project/${encodeURIComponent(session.project)}`) ?? "")
+    : "";
+
+export function openDashboard(): void {
+  const safe = safeHttpURL(dashboardURL());
+  if (safe) $metrix.openURL(safe);
+}
 
 export function showSettings(): void {
   page.value = "settings";
@@ -241,23 +362,28 @@ export function initEndpoints(env?: MetrixEnv): void {
   const inputs = env?.inputs ?? {};
   const rawHost = inputs.host;
   const rawProject = inputs.projectId;
-  const base = (typeof rawHost === "string" ? rawHost : "").trim().replace(/\/+$/, "");
+  const rawHostText = typeof rawHost === "string" ? rawHost.trim() : "";
+  const base = normalizeHost(rawHostText);
+  const invalidHost = rawHostText.length > 0 && !base;
   const project =
     typeof rawProject === "string" || typeof rawProject === "number"
       ? String(rawProject).trim()
       : "";
   const apiKey = optionalSecret("apiKey").trim();
-  const key = `${base}\n${project}\n${apiKey}`;
+  const key = `${rawHostText}\n${base}\n${project}\n${apiKey}`;
   if (key === session.key) return;
   session = { key, base, project, apiKey };
   gen++;
-  if (controller) controller.abort();
-  controller = null;
+  abortRefresh();
+  abortLive();
+  abortSparkline();
   rangeCache.clear();
   sparkline24h.value = [];
-  activeSpike.value = null;
+  clearSpike();
   alertLatched = false;
   batch(() => {
+    hostInvalid.value = invalidHost;
+    dismissedErr.value = "";
     site.value = emptySite();
     loadedAt.value = 0;
     loading.value = 0;
@@ -286,21 +412,23 @@ function httpError(status: number, body: string): string {
 }
 
 async function hogql(name: string, sql: string, signal: AbortSignal): Promise<unknown[][]> {
-  const res = await fetch(
-    `${session.base}/api/projects/${encodeURIComponent(session.project)}/query/`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${session.apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        query: { kind: "HogQLQuery", query: sql },
-        name: `metrixbar ${name}`,
-      }),
-      signal,
-    },
+  const endpoint = safeHttpURL(
+    `${normalizeHost(session.base)}/api/projects/${encodeURIComponent(session.project)}/query/`,
   );
+  if (!endpoint)
+    throw new Error(tr("Host must be an http:// or https:// URL without credentials."));
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${session.apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      query: { kind: "HogQLQuery", query: sql },
+      name: `metrixbar ${name}`,
+    }),
+    signal,
+  });
   const text = await res.text();
   if (!res.ok) throw new Error(httpError(res.status, text));
   let data: unknown;
@@ -380,7 +508,7 @@ async function series(
   now: number,
   signal: AbortSignal,
 ): Promise<SeriesRow[]> {
-  const zone = ($metrix.timeZone || "UTC").replace(/'/g, "\\'");
+  const zone = safeTimeZone($metrix.timeZone);
   const start = sp.hours ? "toStartOfHour" : "toStartOfDay";
   const rows = await hogql(
     "series",
@@ -435,17 +563,18 @@ export function launchRefreshLive(): void {
   launch(refreshLive());
 }
 
+export function launchRefreshSparkline(): void {
+  launch(refreshSparkline());
+}
+
 // Notifies once when live users rise above the threshold, and again only after falling back to it.
 export function evaluateAlert(n: number): void {
   const wantNotif = cfg.value.notifyEnabled;
-  const wantNotch = cfg.value.notchSpikeAlert && canNotchActivity.value;
+  const wantNotch = !isLinux() && cfg.value.notchSpikeAlert && canNotchActivity.value;
   if (!wantNotif && !wantNotch) return;
   if (n <= cfg.value.notifyThreshold) {
     alertLatched = false;
-    if (activeSpike.value) {
-      activeSpike.value = null;
-      $metrix.invalidate();
-    }
+    clearSpike();
     return;
   }
   if (alertLatched) return;
@@ -466,60 +595,96 @@ export function evaluateAlert(n: number): void {
     }
   }
   if (wantNotch) {
+    const expiresAt = Date.now() + 120_000;
+    if (spikeTimer !== null) clearTimeout(spikeTimer);
     activeSpike.value = {
       id: `spike-${Date.now()}`,
       live: n,
       topEvent: site.value.events?.[0]?.x || null,
       topPage: site.value.pages?.[0]?.x || null,
-      expiresAt: Date.now() + 120_000,
+      expiresAt,
     };
+    spikeTimer = setTimeout(() => {
+      spikeTimer = null;
+      if (activeSpike.value && activeSpike.value.expiresAt <= Date.now()) {
+        activeSpike.value = null;
+        if (typeof $metrix !== "undefined") $metrix.invalidate();
+      }
+    }, 120_000);
     $metrix.invalidate();
-    if (cfg.value.notchSpikeExpand && canNotchSetState.value) {
+    if (!isLinux() && cfg.value.notchSpikeExpand && canNotchSetState.value) {
       void $metrix.notch?.setState("expanded", { durationMs: 8000 }).catch(() => {});
     }
   }
 }
 
 async function hourlyVisitors(now: number, signal: AbortSignal): Promise<number[]> {
-  const [from, , buckets] = spanWindow(SPANS[0], new Date(now));
+  const [from, , bks] = spanWindow(SPANS[0], new Date(now));
   const rows = await series(SPANS[0], from, now, signal);
   return bucketize(
     rows.map((row) => ({ x: row.x, y: row.users })),
-    buckets,
+    bks,
     true,
   );
 }
 
+export async function refreshSparkline(): Promise<void> {
+  if (!configured() || !canTrayContent.value || cfg.value.trayStyle !== "sparkline") return;
+  abortSparkline();
+  const currentGen = gen;
+  const ctl = new AbortController();
+  sparklineController = ctl;
+  sparklineTimer = setTimeout(() => ctl.abort(), 15_000);
+  try {
+    const values = await hourlyVisitors(Date.now(), ctl.signal);
+    if (currentGen !== gen) return;
+    sparkline24h.value = values;
+    $metrix.invalidate();
+  } catch {
+    // Keep any previously loaded sparkline data on background failure.
+  } finally {
+    if (sparklineController === ctl) {
+      abortSparkline();
+    }
+  }
+}
+
 export async function refresh(): Promise<void> {
   if (!configured()) return;
-  if (controller) controller.abort();
+  abortRefresh();
+  abortSparkline();
   const ctl = new AbortController();
   controller = ctl;
-  const timer = setTimeout(() => ctl.abort(new Error(tr("The request timed out."))), 20_000);
+  refreshTimer = setTimeout(() => ctl.abort(new Error(tr("The request timed out."))), 20_000);
   const currentGen = ++gen;
   const sp = SPANS[cfg.value.range];
   const now = Date.now();
   const [from, , bks] = spanWindow(sp, new Date(now));
+  dismissedErr.value = "";
   loading.value = 1;
   $metrix.invalidate();
   const sig = ctl.signal;
   const pv = "event = '$pageview' AND ";
+  const needHourly = !sp.hours && canTrayContent.value && cfg.value.trayStyle === "sparkline";
   const res = await Promise.allSettled([
     totals(from, now, sig),
     series(sp, from, now, sig),
     top("events", "event", "count()", "", from, now, sig),
     top("pages", "properties.$pathname", "count()", pv, from, now, sig),
     top("referrers", "properties.$referring_domain", "uniq(person_id)", pv, from, now, sig),
+    needHourly ? hourlyVisitors(now, sig) : Promise.resolve<number[] | null>(null),
   ]);
-  const hourly =
-    currentGen === gen && !sp.hours && canTrayContent.value && cfg.value.trayStyle === "sparkline"
-      ? await hourlyVisitors(now, sig).catch(() => [])
-      : [];
-  clearTimeout(timer);
+  if (controller === ctl) {
+    if (refreshTimer !== null) {
+      clearTimeout(refreshTimer);
+      refreshTimer = null;
+    }
+    controller = null;
+  }
   if (currentGen !== gen) return;
-  controller = null;
 
-  const failed = res.find((item): item is PromiseRejectedResult => item.status === "rejected");
+  const core = res.slice(0, 5);
+  const failed = core.find((item): item is PromiseRejectedResult => item.status === "rejected");
   const prevSite = site.value;
   const reason = failed?.reason as { message?: unknown } | undefined;
   const next: Partial<SiteState> = {
@@ -542,7 +707,11 @@ export async function refresh(): Promise<void> {
     next.views = bucketize(pts("views"), bks, sp.hours);
     next.seriesAvailable = true;
   }
-  sparkline24h.value = sp.hours ? (next.users ?? []) : hourly;
+  if (sp.hours) {
+    if (res[1].status === "fulfilled" && next.users) sparkline24h.value = next.users;
+  } else if (res[5].status === "fulfilled" && res[5].value !== null) {
+    sparkline24h.value = res[5].value;
+  }
 
   next.events = res[2].status === "fulfilled" ? res[2].value : (prevSite.events ?? []);
   next.pages = res[3].status === "fulfilled" ? res[3].value : (prevSite.pages ?? []);
@@ -560,9 +729,11 @@ export async function refresh(): Promise<void> {
 
 export async function refreshLive(): Promise<void> {
   if (!configured() || loading.value > 0) return;
+  abortLive();
   const currentGen = gen;
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 15_000);
+  liveController = ctl;
+  liveTimer = setTimeout(() => ctl.abort(), 15_000);
   try {
     const n = await liveCount(ctl.signal);
     if (currentGen !== gen) return;
@@ -572,7 +743,9 @@ export async function refreshLive(): Promise<void> {
   } catch {
     // Background live poll failures keep the last known live count.
   } finally {
-    clearTimeout(timer);
+    if (liveController === ctl) {
+      abortLive();
+    }
   }
 }
 
@@ -586,9 +759,9 @@ export function setRange(index: number): void {
   patchCfg({ range: index });
   const hit = rangeCache.get(index);
   gen++;
-  if (controller) controller.abort();
-  controller = null;
+  abortRefresh();
   batch(() => {
+    dismissedErr.value = "";
     loading.value = 0;
     site.value = hit ? hit.site : { ...emptySite(), live: site.value.live };
     buckets.value = hit ? hit.buckets : [];

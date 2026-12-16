@@ -1,8 +1,8 @@
-<bar protocol-version="0" min-app-version="0.4.1"
+<bar protocol-version="0" min-app-version="0.4.7"
      widget="true"
      notch="true"
      category="analytics"
-     version="1.5.0"
+     version="1.5.1"
      icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2052%2028%22%20width%3D%2252%22%20height%3D%2228%22%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M.87%2019.13a.5.5%200%200%200-.87.34v5.94a2.6%202.6%200%200%200%202.59%202.58H7.8a.5.5%200%200%200%20.37-.84zM.86%208.4c-.3-.32-.86-.1-.86.36v6.73q0%20.2.13.34l8.81%209.68%201.8%202.06v-8.82zM4.59.82A2.67%202.67%200%200%200%200%202.68v1.93q0%20.4.27.69l10.47%2010.95v-9.1z%22%2F%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M11.36%2028h7.08a.5.5%200%200%200%20.36-.85l-8.05-8.4v8.8l.23.28q.16.17.38.17m-.61-11.76%208.84%209.25%202.1%202.33q.1.11.27.14V18.7L10.75%207.15zm0-13.7v1.41a2%202%200%200%200%20.55%201.28L21.96%2016.2V7.65L15.32.8a2.67%202.67%200%200%200-4.57%201.71z%22%2F%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M22.06%2028h7.76a.5.5%200%200%200%20.36-.86l-8.22-8.45v9.27l.09.02zM31%2025.49l1.13%201.14c.32.31.85.09.85-.35v-7.3l-.49-.51L21.96%207.64v8.55zM22.52%205.73l9.62%209.89c.3.32.86.1.86-.35V7.46L26.56.82a2.67%202.67%200%200%200-4.59%201.84v1.7c0%20.51.2%201%20.57%201.37z%22%2F%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22m50%2023.34-.35-.05A4.5%204.5%200%200%201%2047%2021.97L35.56%2010.1c-.3-.33-.86-.1-.86.35V27.5c0%20.27.22.5.5.5h13.78c1.48%200%202.67-1.2%202.67-2.67v-.1a1.9%201.9%200%200%200-1.67-1.89zm-10.81.2a1.8%201.8%200%201%201%200-3.58%201.8%201.8%200%200%201%200%203.58%22%2F%3E%3C%2Fsvg%3E"
      description="Track product analytics and events with PostHog."
      license="Apache-2.0"
@@ -66,9 +66,9 @@
   </docs>
 
   <script apis="app match-media localStorage notification shell"><![CDATA[
-import { batch, computed, signal } from "https://esm.sh/@preact/signals@2.11.3?deps=preact@11.0.1,@preact/signals-core@1.14.4";
-import { h, options, render as render$1 } from "https://esm.sh/preact@11.0.1";
-import undom from "https://esm.sh/undom@0.4.0";
+import { batch, computed, signal } from "https://esm.sh/@preact/signals@2.11.3?deps=preact@11.0.1,@preact/signals-core@1.14.4&target=es2022";
+import { h, options, render as render$1 } from "https://esm.sh/preact@11.0.1?target=es2022";
+import undom from "https://esm.sh/undom@0.4.0?bundle&target=es2022";
 // src/i18n.ts
 var STRINGS = {
 	"zh-Hans": {
@@ -81,9 +81,11 @@ var STRINGS = {
 		"Couldn't load stats": "无法加载统计数据",
 		Count: "次数",
 		Direct: "直接访问",
+		Dismiss: "关闭",
 		"Enter a non-negative whole number.": "请输入非负整数。",
 		Events: "事件",
 		"Events per user": "人均事件",
+		"Host must be an http:// or https:// URL without credentials.": "主机地址必须是 http:// 或 https:// 网址，且不能包含用户名或密码。",
 		"Invalid PostHog response.": "PostHog 响应无效。",
 		"Live user alerts": "实时用户提醒",
 		"Loading PostHog…": "正在加载 PostHog…",
@@ -124,6 +126,9 @@ var STRINGS = {
 		Users: "用户",
 		"Users and pageviews by day": "按天统计的用户和页面浏览量",
 		"Users and pageviews by hour": "按小时统计的用户和页面浏览量",
+		"Users by day": "按天统计的用户",
+		"Users by hour": "按小时统计的用户",
+		"Users in the last 24 hours": "过去 24 小时的用户",
 		Views: "浏览量",
 		"Views per session": "每次会话浏览量",
 		"down {p}": "下降 {p}",
@@ -145,9 +150,11 @@ var STRINGS = {
 		"Couldn't load stats": "無法載入統計資料",
 		Count: "次數",
 		Direct: "直接造訪",
+		Dismiss: "關閉",
 		"Enter a non-negative whole number.": "請輸入非負整數。",
 		Events: "事件",
 		"Events per user": "每位使用者事件數",
+		"Host must be an http:// or https:// URL without credentials.": "主機位址必須是 http:// 或 https:// 網址，且不能包含使用者名稱或密碼。",
 		"Invalid PostHog response.": "PostHog 回應無效。",
 		"Live user alerts": "即時使用者提醒",
 		"Loading PostHog…": "正在載入 PostHog…",
@@ -188,6 +195,9 @@ var STRINGS = {
 		Users: "使用者",
 		"Users and pageviews by day": "按天統計的使用者和頁面瀏覽量",
 		"Users and pageviews by hour": "按小時統計的使用者和頁面瀏覽量",
+		"Users by day": "按天統計的使用者",
+		"Users by hour": "按小時統計的使用者",
+		"Users in the last 24 hours": "過去 24 小時的使用者",
 		Views: "瀏覽量",
 		"Views per session": "每個工作階段瀏覽量",
 		"down {p}": "下降 {p}",
@@ -209,9 +219,11 @@ var STRINGS = {
 		"Couldn't load stats": "統計を読み込めません",
 		Count: "回数",
 		Direct: "直接",
+		Dismiss: "閉じる",
 		"Enter a non-negative whole number.": "0 以上の整数を入力してください。",
 		Events: "イベント",
 		"Events per user": "ユーザーあたりのイベント",
+		"Host must be an http:// or https:// URL without credentials.": "ホストは認証情報を含まない http:// または https:// の URL にしてください。",
 		"Invalid PostHog response.": "PostHog の応答が無効です。",
 		"Live user alerts": "リアルタイムユーザーの通知",
 		"Loading PostHog…": "PostHog を読み込み中…",
@@ -252,6 +264,9 @@ var STRINGS = {
 		Users: "ユーザー",
 		"Users and pageviews by day": "日ごとのユーザーとページビュー",
 		"Users and pageviews by hour": "時間ごとのユーザーとページビュー",
+		"Users by day": "日ごとのユーザー",
+		"Users by hour": "時間ごとのユーザー",
+		"Users in the last 24 hours": "過去 24 時間のユーザー",
 		Views: "表示回数",
 		"Views per session": "セッションあたりの表示回数",
 		"down {p}": "{p} 減少",
@@ -273,9 +288,11 @@ var STRINGS = {
 		"Couldn't load stats": "통계를 불러올 수 없습니다",
 		Count: "횟수",
 		Direct: "직접",
+		Dismiss: "닫기",
 		"Enter a non-negative whole number.": "0 이상의 정수를 입력하세요.",
 		Events: "이벤트",
 		"Events per user": "사용자당 이벤트",
+		"Host must be an http:// or https:// URL without credentials.": "호스트는 자격 증명이 없는 http:// 또는 https:// URL이어야 합니다.",
 		"Invalid PostHog response.": "PostHog 응답이 올바르지 않습니다.",
 		"Live user alerts": "실시간 사용자 알림",
 		"Loading PostHog…": "PostHog를 불러오는 중…",
@@ -316,6 +333,9 @@ var STRINGS = {
 		Users: "사용자",
 		"Users and pageviews by day": "일별 사용자 및 페이지뷰",
 		"Users and pageviews by hour": "시간별 사용자 및 페이지뷰",
+		"Users by day": "일별 사용자",
+		"Users by hour": "시간별 사용자",
+		"Users in the last 24 hours": "최근 24시간 사용자",
 		Views: "조회수",
 		"Views per session": "세션당 조회수",
 		"down {p}": "{p} 감소",
@@ -349,10 +369,12 @@ function detectLanguage() {
 var currentLocale = signal(detectLanguage());
 async function initLocale() {
 	let next = null;
-	if (typeof $metrix !== "undefined" && await $metrix.caniuse?.("app.locale")) {
-		const raw = await $metrix.system?.("app.locale");
-		if (raw) next = matchLocale(raw) ?? "en";
-	}
+	if (typeof $metrix !== "undefined") try {
+		if (await $metrix.caniuse?.("app.locale")) {
+			const raw = await $metrix.system?.("app.locale");
+			if (raw) next = matchLocale(raw) ?? "en";
+		}
+	} catch {}
 	if (!next) next = detectLanguage();
 	if (next !== currentLocale.value) {
 		currentLocale.value = next;
@@ -423,49 +445,141 @@ function change(cur, prev) {
 function formatReferrer(raw) {
 	return raw === "" || raw === "$direct" ? tr("Direct") : raw.replace(/^www\./, "");
 }
-function spanWindow(sp, now) {
-	const from = new Date(now);
+var ZONE_RE = /^[A-Za-z0-9_/+.-]{1,64}$/;
+var dtfCache = /* @__PURE__ */ new Map();
+function getZoneFormatter(timeZone) {
+	let fmt = dtfCache.get(timeZone);
+	if (!fmt) {
+		fmt = new Intl.DateTimeFormat("en-US", {
+			timeZone,
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+			hour: "2-digit",
+			minute: "2-digit",
+			second: "2-digit",
+			hourCycle: "h23"
+		});
+		dtfCache.set(timeZone, fmt);
+	}
+	return fmt;
+}
+function safeTimeZone(raw) {
+	const candidate = typeof raw === "string" ? raw.trim() : "";
+	if (candidate && ZONE_RE.test(candidate)) try {
+		getZoneFormatter(candidate);
+		return candidate;
+	} catch {}
+	return "UTC";
+}
+function activeTimeZone(timeZone) {
+	return safeTimeZone(timeZone ?? (typeof $metrix !== "undefined" ? $metrix.timeZone : void 0));
+}
+function zonedParts(ms, timeZone) {
+	const parts = getZoneFormatter(timeZone).formatToParts(new Date(ms));
+	let year = 1970;
+	let month = 1;
+	let day = 1;
+	let hour = 0;
+	let minute = 0;
+	let second = 0;
+	for (const part of parts) {
+		const value = Number(part.value);
+		if (part.type === "year") year = value;
+		else if (part.type === "month") month = value;
+		else if (part.type === "day") day = value;
+		else if (part.type === "hour") hour = value === 24 ? 0 : value;
+		else if (part.type === "minute") minute = value;
+		else if (part.type === "second") second = value;
+	}
+	return {
+		year,
+		month,
+		day,
+		hour,
+		minute,
+		second
+	};
+}
+function zonedOffsetMs(ms, timeZone) {
+	const p = zonedParts(ms, timeZone);
+	return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1e3) * 1e3;
+}
+function zonedWallClock(year, month, day, hour, minute, second, timeZone) {
+	const guess = Date.UTC(year, month - 1, day, hour, minute, second);
+	return guess - zonedOffsetMs(guess - zonedOffsetMs(guess, timeZone), timeZone);
+}
+function formatClock(ms, timeZone) {
+	if (!Number.isFinite(ms) || ms <= 0) return "";
+	const p = zonedParts(ms, activeTimeZone(timeZone));
+	return `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`;
+}
+function spanWindow(sp, now, timeZone) {
+	const tz = activeTimeZone(timeZone);
+	const nowMs = now.getTime();
 	const buckets = [];
 	if (sp.hours) {
-		from.setMinutes(0, 0, 0);
-		from.setHours(from.getHours() - (sp.n - 1));
+		const p = zonedParts(nowMs, tz);
+		const subMs = (nowMs % 1e3 + 1e3) % 1e3;
+		const curHourStart = nowMs - (p.minute * 6e4 + p.second * 1e3 + subMs);
+		for (let i = sp.n - 1; i >= 0; i--) buckets.push(/* @__PURE__ */ new Date(curHourStart - i * 36e5));
 	} else {
-		from.setHours(0, 0, 0, 0);
-		from.setDate(from.getDate() - (sp.n - 1));
-	}
-	for (let i = 0; i < sp.n; i++) {
-		const bucket = new Date(from);
-		if (sp.hours) bucket.setHours(from.getHours() + i);
-		else bucket.setDate(from.getDate() + i);
-		buckets.push(bucket);
+		const p = zonedParts(nowMs, tz);
+		for (let i = sp.n - 1; i >= 0; i--) {
+			const dayRef = new Date(Date.UTC(p.year, p.month - 1, p.day - i));
+			const midnight = zonedWallClock(dayRef.getUTCFullYear(), dayRef.getUTCMonth() + 1, dayRef.getUTCDate(), 0, 0, 0, tz);
+			buckets.push(new Date(midnight));
+		}
 	}
 	return [
-		from.getTime(),
-		now.getTime(),
+		buckets[0].getTime(),
+		nowMs,
 		buckets
 	];
 }
-function parseTime(raw) {
+function parseTime(raw, timeZone) {
 	if (raw == null) return null;
-	if (typeof raw === "number") return new Date(raw);
+	if (typeof raw === "number") return Number.isFinite(raw) ? new Date(raw) : null;
 	const s = String(raw).trim();
-	const parsed = new Date(s);
-	if (!Number.isNaN(parsed.getTime()) && (s.includes("T") || s.includes("Z"))) return parsed;
+	if (!s) return null;
+	if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) {
+		const parsed = new Date(s);
+		return Number.isNaN(parsed.getTime()) ? null : parsed;
+	}
+	const tz = activeTimeZone(timeZone);
 	const wall = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
-	if (wall) return new Date(+wall[1], +wall[2] - 1, +wall[3], +wall[4], +wall[5], +(wall[6] || 0));
+	if (wall) return new Date(zonedWallClock(+wall[1], +wall[2], +wall[3], +wall[4], +wall[5], +(wall[6] || 0), tz));
 	const dateOnly = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-	if (dateOnly) return new Date(+dateOnly[1], +dateOnly[2] - 1, +dateOnly[3]);
-	return null;
+	if (dateOnly) return new Date(zonedWallClock(+dateOnly[1], +dateOnly[2], +dateOnly[3], 0, 0, 0, tz));
+	const fallback = new Date(s);
+	return Number.isNaN(fallback.getTime()) ? null : fallback;
 }
-function bucketize(points, buckets, hours) {
+function bucketize(points, buckets, hours, timeZone) {
 	const out = Array.from({ length: buckets.length }, () => 0);
-	const key = (d) => hours ? `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}-${d.getHours()}` : `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-	const idx = new Map(buckets.map((bucket, i) => [key(bucket), i]));
+	if (buckets.length === 0) return out;
+	const tz = activeTimeZone(timeZone);
+	const starts = buckets.map((bucket) => bucket.getTime());
+	const lastStart = starts[starts.length - 1];
+	let endMs;
+	if (hours) endMs = lastStart + 36e5;
+	else {
+		const lastParts = zonedParts(lastStart, tz);
+		const nextDay = new Date(Date.UTC(lastParts.year, lastParts.month - 1, lastParts.day + 1));
+		endMs = zonedWallClock(nextDay.getUTCFullYear(), nextDay.getUTCMonth() + 1, nextDay.getUTCDate(), 0, 0, 0, tz);
+	}
 	for (const point of points ?? []) {
-		const time = parseTime(point.x);
+		const time = parseTime(point.x, tz);
 		if (!time) continue;
-		const i = idx.get(key(time));
-		if (i !== void 0) out[i] += Number(point.y) || 0;
+		const ts = time.getTime();
+		if (ts < starts[0] || ts >= endMs) continue;
+		let lo = 0;
+		let hi = starts.length - 1;
+		while (lo < hi) {
+			const mid = lo + hi + 1 >> 1;
+			if (starts[mid] <= ts) lo = mid;
+			else hi = mid - 1;
+		}
+		out[lo] += Number(point.y) || 0;
 	}
 	return out;
 }
@@ -498,10 +612,54 @@ function loadConfig() {
 	return base;
 }
 var cfg = signal(loadConfig());
+var isLinux = () => typeof $metrix !== "undefined" && $metrix.platform === "linux";
+function normalizeHost(raw) {
+	if (typeof raw !== "string") return "";
+	const text = raw.trim();
+	if (!text) return "";
+	let parsed;
+	try {
+		parsed = new URL(text);
+	} catch {
+		return "";
+	}
+	if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+	if (parsed.username || parsed.password) return "";
+	if (parsed.search || parsed.hash) return "";
+	return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, "");
+}
+function safeHttpURL(raw) {
+	if (!raw) return null;
+	let parsed;
+	try {
+		parsed = new URL(raw);
+	} catch {
+		return null;
+	}
+	if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+	if (parsed.username || parsed.password) return null;
+	return parsed.toString();
+}
 var alertLatched = false;
+var spikeTimer = null;
 var activeSpike = signal(null);
 var notifyDraft = signal(String(cfg.value.notifyThreshold));
 var notifyError = signal("");
+var dismissedErr = signal("");
+var hostInvalid = signal(false);
+function clearSpike() {
+	if (spikeTimer !== null) {
+		clearTimeout(spikeTimer);
+		spikeTimer = null;
+	}
+	if (activeSpike.value) {
+		activeSpike.value = null;
+		if (typeof $metrix !== "undefined") $metrix.invalidate();
+	}
+}
+function dismissError() {
+	dismissedErr.value = site.value.err;
+}
 function patchCfg(patch) {
 	const old = cfg.value;
 	const next = {
@@ -510,12 +668,16 @@ function patchCfg(patch) {
 	};
 	if (old.notifyEnabled !== next.notifyEnabled || old.notchSpikeAlert !== next.notchSpikeAlert || old.notifyThreshold !== next.notifyThreshold) {
 		alertLatched = false;
-		activeSpike.value = null;
+		clearSpike();
 	}
 	cfg.value = next;
 	try {
 		localStorage.setItem("posthog.cfg", JSON.stringify(next));
 	} catch {}
+	if (old.trayStyle !== "sparkline" && next.trayStyle === "sparkline" && configured() && canTrayContent.value && sparkline24h.value.length < 2) {
+		if (SPANS[next.range].hours && site.value.seriesAvailable && site.value.users.length >= 2) sparkline24h.value = site.value.users;
+		else launchRefreshSparkline();
+	}
 }
 function saveThreshold(value = notifyDraft.value) {
 	notifyDraft.value = String(value);
@@ -601,10 +763,61 @@ function openHostSettings() {
 }
 var gen = 0;
 var controller = null;
+var refreshTimer = null;
+var liveController = null;
+var liveTimer = null;
+var sparklineController = null;
+var sparklineTimer = null;
 var rangeCache = /* @__PURE__ */ new Map();
+function abortRefresh() {
+	if (refreshTimer !== null) {
+		clearTimeout(refreshTimer);
+		refreshTimer = null;
+	}
+	if (controller) {
+		controller.abort();
+		controller = null;
+	}
+}
+function abortLive() {
+	if (liveTimer !== null) {
+		clearTimeout(liveTimer);
+		liveTimer = null;
+	}
+	if (liveController) {
+		liveController.abort();
+		liveController = null;
+	}
+}
+function abortSparkline() {
+	if (sparklineTimer !== null) {
+		clearTimeout(sparklineTimer);
+		sparklineTimer = null;
+	}
+	if (sparklineController) {
+		sparklineController.abort();
+		sparklineController = null;
+	}
+}
+function stop() {
+	gen++;
+	capsInit = null;
+	abortRefresh();
+	abortLive();
+	abortSparkline();
+	if (spikeTimer !== null) {
+		clearTimeout(spikeTimer);
+		spikeTimer = null;
+	}
+	loading.value = 0;
+}
 var configured = () => Boolean(session.base && session.project && session.apiKey);
 var sessionProject = () => session.project;
-var dashboardURL = () => configured() ? `${session.base}/project/${encodeURIComponent(session.project)}` : "";
+var dashboardURL = () => configured() ? safeHttpURL(`${session.base}/project/${encodeURIComponent(session.project)}`) ?? "" : "";
+function openDashboard() {
+	const safe = safeHttpURL(dashboardURL());
+	if (safe) $metrix.openURL(safe);
+}
 function showSettings() {
 	page.value = "settings";
 }
@@ -616,10 +829,12 @@ function initEndpoints(env) {
 	const inputs = env?.inputs ?? {};
 	const rawHost = inputs.host;
 	const rawProject = inputs.projectId;
-	const base = (typeof rawHost === "string" ? rawHost : "").trim().replace(/\/+$/, "");
+	const rawHostText = typeof rawHost === "string" ? rawHost.trim() : "";
+	const base = normalizeHost(rawHostText);
+	const invalidHost = rawHostText.length > 0 && !base;
 	const project = typeof rawProject === "string" || typeof rawProject === "number" ? String(rawProject).trim() : "";
 	const apiKey = optionalSecret("apiKey").trim();
-	const key = `${base}\n${project}\n${apiKey}`;
+	const key = `${rawHostText}\n${base}\n${project}\n${apiKey}`;
 	if (key === session.key) return;
 	session = {
 		key,
@@ -628,13 +843,16 @@ function initEndpoints(env) {
 		apiKey
 	};
 	gen++;
-	if (controller) controller.abort();
-	controller = null;
+	abortRefresh();
+	abortLive();
+	abortSparkline();
 	rangeCache.clear();
 	sparkline24h.value = [];
-	activeSpike.value = null;
+	clearSpike();
 	alertLatched = false;
 	batch(() => {
+		hostInvalid.value = invalidHost;
+		dismissedErr.value = "";
 		site.value = emptySite();
 		loadedAt.value = 0;
 		loading.value = 0;
@@ -657,7 +875,9 @@ function httpError(status, body) {
 	return fill(tr("PostHog request failed: HTTP {status}"), { status });
 }
 async function hogql(name, sql, signal) {
-	const res = await fetch(`${session.base}/api/projects/${encodeURIComponent(session.project)}/query/`, {
+	const endpoint = safeHttpURL(`${normalizeHost(session.base)}/api/projects/${encodeURIComponent(session.project)}/query/`);
+	if (!endpoint) throw new Error(tr("Host must be an http:// or https:// URL without credentials."));
+	const res = await fetch(endpoint, {
 		method: "POST",
 		headers: {
 			Authorization: `Bearer ${session.apiKey}`,
@@ -716,7 +936,7 @@ async function liveCount(signal) {
 	return metric(Array.isArray(rows[0]) ? rows[0][0] : void 0);
 }
 async function series(sp, from, now, signal) {
-	const zone = ($metrix.timeZone || "UTC").replace(/'/g, "\\'");
+	const zone = safeTimeZone($metrix.timeZone);
 	return (await hogql("series", `SELECT toUnixTimestamp(${sp.hours ? "toStartOfHour" : "toStartOfDay"}(toTimeZone(timestamp, '${zone}'))) AS b, uniq(person_id), countIf(event = '$pageview') FROM events WHERE timestamp >= ${at(from)} AND timestamp <= ${at(now)} GROUP BY b ORDER BY b LIMIT 1000`, signal)).map((row) => ({
 		x: metric(row[0]) * 1e3,
 		users: metric(row[1]),
@@ -745,16 +965,16 @@ function launchRefresh() {
 function launchRefreshLive() {
 	launch(refreshLive());
 }
+function launchRefreshSparkline() {
+	launch(refreshSparkline());
+}
 function evaluateAlert(n) {
 	const wantNotif = cfg.value.notifyEnabled;
-	const wantNotch = cfg.value.notchSpikeAlert && canNotchActivity.value;
+	const wantNotch = !isLinux() && cfg.value.notchSpikeAlert && canNotchActivity.value;
 	if (!wantNotif && !wantNotch) return;
 	if (n <= cfg.value.notifyThreshold) {
 		alertLatched = false;
-		if (activeSpike.value) {
-			activeSpike.value = null;
-			$metrix.invalidate();
-		}
+		clearSpike();
 		return;
 	}
 	if (alertLatched) return;
@@ -773,50 +993,83 @@ function evaluateAlert(n) {
 		} catch {}
 	}
 	if (wantNotch) {
+		const expiresAt = Date.now() + 12e4;
+		if (spikeTimer !== null) clearTimeout(spikeTimer);
 		activeSpike.value = {
 			id: `spike-${Date.now()}`,
 			live: n,
 			topEvent: site.value.events?.[0]?.x || null,
 			topPage: site.value.pages?.[0]?.x || null,
-			expiresAt: Date.now() + 12e4
+			expiresAt
 		};
+		spikeTimer = setTimeout(() => {
+			spikeTimer = null;
+			if (activeSpike.value && activeSpike.value.expiresAt <= Date.now()) {
+				activeSpike.value = null;
+				if (typeof $metrix !== "undefined") $metrix.invalidate();
+			}
+		}, 12e4);
 		$metrix.invalidate();
-		if (cfg.value.notchSpikeExpand && canNotchSetState.value) $metrix.notch?.setState("expanded", { durationMs: 8e3 }).catch(() => {});
+		if (!isLinux() && cfg.value.notchSpikeExpand && canNotchSetState.value) $metrix.notch?.setState("expanded", { durationMs: 8e3 }).catch(() => {});
 	}
 }
 async function hourlyVisitors(now, signal) {
-	const [from, , buckets] = spanWindow(SPANS[0], new Date(now));
+	const [from, , bks] = spanWindow(SPANS[0], new Date(now));
 	return bucketize((await series(SPANS[0], from, now, signal)).map((row) => ({
 		x: row.x,
 		y: row.users
-	})), buckets, true);
+	})), bks, true);
+}
+async function refreshSparkline() {
+	if (!configured() || !canTrayContent.value || cfg.value.trayStyle !== "sparkline") return;
+	abortSparkline();
+	const currentGen = gen;
+	const ctl = new AbortController();
+	sparklineController = ctl;
+	sparklineTimer = setTimeout(() => ctl.abort(), 15e3);
+	try {
+		const values = await hourlyVisitors(Date.now(), ctl.signal);
+		if (currentGen !== gen) return;
+		sparkline24h.value = values;
+		$metrix.invalidate();
+	} catch {} finally {
+		if (sparklineController === ctl) abortSparkline();
+	}
 }
 async function refresh() {
 	if (!configured()) return;
-	if (controller) controller.abort();
+	abortRefresh();
+	abortSparkline();
 	const ctl = new AbortController();
 	controller = ctl;
-	const timer = setTimeout(() => ctl.abort(new Error(tr("The request timed out."))), 2e4);
+	refreshTimer = setTimeout(() => ctl.abort(new Error(tr("The request timed out."))), 2e4);
 	const currentGen = ++gen;
 	const sp = SPANS[cfg.value.range];
 	const now = Date.now();
 	const [from, , bks] = spanWindow(sp, new Date(now));
+	dismissedErr.value = "";
 	loading.value = 1;
 	$metrix.invalidate();
 	const sig = ctl.signal;
 	const pv = "event = '$pageview' AND ";
+	const needHourly = !sp.hours && canTrayContent.value && cfg.value.trayStyle === "sparkline";
 	const res = await Promise.allSettled([
 		totals(from, now, sig),
 		series(sp, from, now, sig),
 		top("events", "event", "count()", "", from, now, sig),
 		top("pages", "properties.$pathname", "count()", pv, from, now, sig),
-		top("referrers", "properties.$referring_domain", "uniq(person_id)", pv, from, now, sig)
+		top("referrers", "properties.$referring_domain", "uniq(person_id)", pv, from, now, sig),
+		needHourly ? hourlyVisitors(now, sig) : Promise.resolve(null)
 	]);
-	const hourly = currentGen === gen && !sp.hours && canTrayContent.value && cfg.value.trayStyle === "sparkline" ? await hourlyVisitors(now, sig).catch(() => []) : [];
-	clearTimeout(timer);
+	if (controller === ctl) {
+		if (refreshTimer !== null) {
+			clearTimeout(refreshTimer);
+			refreshTimer = null;
+		}
+		controller = null;
+	}
 	if (currentGen !== gen) return;
-	controller = null;
-	const failed = res.find((item) => item.status === "rejected");
+	const failed = res.slice(0, 5).find((item) => item.status === "rejected");
 	const prevSite = site.value;
 	const reason = failed?.reason;
 	const next = {
@@ -840,7 +1093,9 @@ async function refresh() {
 		next.views = bucketize(pts("views"), bks, sp.hours);
 		next.seriesAvailable = true;
 	}
-	sparkline24h.value = sp.hours ? next.users ?? [] : hourly;
+	if (sp.hours) {
+		if (res[1].status === "fulfilled" && next.users) sparkline24h.value = next.users;
+	} else if (res[5].status === "fulfilled" && res[5].value !== null) sparkline24h.value = res[5].value;
 	next.events = res[2].status === "fulfilled" ? res[2].value : prevSite.events ?? [];
 	next.pages = res[3].status === "fulfilled" ? res[3].value : prevSite.pages ?? [];
 	next.referrers = res[4].status === "fulfilled" ? res[4].value : prevSite.referrers ?? [];
@@ -858,9 +1113,11 @@ async function refresh() {
 }
 async function refreshLive() {
 	if (!configured() || loading.value > 0) return;
+	abortLive();
 	const currentGen = gen;
 	const ctl = new AbortController();
-	const timer = setTimeout(() => ctl.abort(), 15e3);
+	liveController = ctl;
+	liveTimer = setTimeout(() => ctl.abort(), 15e3);
 	try {
 		const n = await liveCount(ctl.signal);
 		if (currentGen !== gen) return;
@@ -868,7 +1125,7 @@ async function refreshLive() {
 		evaluateAlert(n);
 		$metrix.invalidate();
 	} catch {} finally {
-		clearTimeout(timer);
+		if (liveController === ctl) abortLive();
 	}
 }
 function setRange(index) {
@@ -881,9 +1138,9 @@ function setRange(index) {
 	patchCfg({ range: index });
 	const hit = rangeCache.get(index);
 	gen++;
-	if (controller) controller.abort();
-	controller = null;
+	abortRefresh();
 	batch(() => {
+		dismissedErr.value = "";
 		loading.value = 0;
 		site.value = hit ? hit.site : {
 			...emptySite(),
@@ -916,13 +1173,15 @@ try {
 } catch {}
 var root = doc.createElement("root");
 doc.body.appendChild(root);
-var pendingRender = false;
+var flushPending = null;
 options.debounceRendering = (cb) => {
-	if (pendingRender) return;
-	pendingRender = true;
+	if (flushPending) return;
+	flushPending = cb;
 	Promise.resolve().then(() => {
-		pendingRender = false;
-		cb();
+		const run = flushPending;
+		if (!run) return;
+		flushPending = null;
+		run();
 		if (typeof $metrix !== "undefined") $metrix.invalidate();
 	});
 };
@@ -936,6 +1195,7 @@ function C(type, props, ...children) {
 		const value = props?.[key];
 		if (value === null || value === void 0) continue;
 		if (key === "key") {
+			scalar.key = value;
 			scalar.xkey = value;
 			continue;
 		}
@@ -1015,6 +1275,11 @@ function domToTree(el, usedProps) {
 	return node;
 }
 function renderRootChildren(vnode) {
+	if (flushPending) {
+		const run = flushPending;
+		flushPending = null;
+		run();
+	}
 	render$1(vnode, root);
 	const children = [];
 	const usedProps = /* @__PURE__ */ new Set();
@@ -1037,15 +1302,45 @@ var ICON = {
 	alert: "ri:error-warning-line",
 	page: "ri:file-text-line",
 	source: "ri:links-line",
-	zap: "ri:flashlight-line"
+	zap: "ri:flashlight-line",
+	close: "ri:close-line"
 };
 // src/views.ts
-var appearance = globalThis.matchMedia?.("(prefers-color-scheme: dark)");
+var matchMediaFn = globalThis.matchMedia;
+var appearance = matchMediaFn?.("(prefers-color-scheme: dark)");
+var motionQuery = matchMediaFn?.("(prefers-reduced-motion: reduce)");
 var dark = signal(Boolean(appearance?.matches));
-appearance?.addEventListener?.("change", () => {
+var reducedMotion = signal(Boolean(motionQuery?.matches));
+var mediaListening = false;
+var onAppearanceChange = () => {
+	if (!appearance) return;
 	dark.value = appearance.matches;
-	$metrix.invalidate();
-});
+	if (typeof $metrix !== "undefined") $metrix.invalidate();
+};
+var onMotionChange = () => {
+	if (!motionQuery) return;
+	reducedMotion.value = motionQuery.matches;
+	if (typeof $metrix !== "undefined") $metrix.invalidate();
+};
+function startMediaListeners() {
+	if (mediaListening) return;
+	mediaListening = true;
+	if (appearance) {
+		dark.value = appearance.matches;
+		appearance.addEventListener?.("change", onAppearanceChange);
+	}
+	if (motionQuery) {
+		reducedMotion.value = motionQuery.matches;
+		motionQuery.addEventListener?.("change", onMotionChange);
+	}
+}
+function stopMediaListeners() {
+	if (!mediaListening) return;
+	mediaListening = false;
+	appearance?.removeEventListener?.("change", onAppearanceChange);
+	motionQuery?.removeEventListener?.("change", onMotionChange);
+}
+startMediaListeners();
 var K = {
 	get canvas() {
 		return dark.value ? "#0b0b0c" : "#fafafa";
@@ -1081,11 +1376,26 @@ var K = {
 		return dark.value ? "#ededed" : "#1b1b21";
 	}
 };
+var NOTCH_K = {
+	text: "#f4f4f5",
+	muted: "#a1a1aa",
+	up: "#62d7ad",
+	accent: "#ff9500",
+	pillBg: "#ffffff14",
+	pillHover: "#ffffff1f",
+	pillPress: "#ffffff33"
+};
 var divider = () => C("Box", {
 	height: 1,
 	shrink: 0,
 	background: K.line,
 	fillWidth: true
+});
+var vDivider = () => C("Box", {
+	width: 1,
+	shrink: 0,
+	background: K.line,
+	fillHeight: true
 });
 var digits = {
 	fontFeatures: "tnum",
@@ -1121,7 +1431,7 @@ var skeleton = (w, hgt, extra) => C("Box", {
 	...extra
 });
 function IconButton(props) {
-	const icon = props.busy ? C("Icon", {
+	const icon = Boolean(props.busy) && !reducedMotion.value ? C("Icon", {
 		name: props.name,
 		fontSize: 15,
 		width: 15,
@@ -1192,10 +1502,7 @@ function TextButton(props) {
 	}, C(IconEl, {
 		name: props.name,
 		size: 14
-	}), TX(props.label, {
-		...ellipsis,
-		tooltip: props.label
-	}));
+	}), TX(props.label, ellipsis));
 }
 function actionButton(key, label, icon, onClick, { secondary = false, disabled = false } = {}) {
 	return C("ButtonBase", {
@@ -1400,9 +1707,10 @@ function plot() {
 		gridStyle: "dashed",
 		xTicks: SPANS[cfg.value.range].hours ? 5 : 3,
 		yTicks: 3,
+		...reducedMotion.value ? { appear: false } : {},
 		theme: {
 			gridColor: K.line,
-			appearDuration: 200
+			appearDuration: reducedMotion.value ? 0 : 200
 		}
 	};
 }
@@ -1669,7 +1977,7 @@ function Breakdown({ s }) {
 		return C("ButtonBase", {
 			key: title,
 			label: title + " · " + String(row.y),
-			tooltip: title + " · " + String(row.y),
+			tooltip: expanded ? void 0 : title + " · " + String(row.y),
 			focusRingColor: K.accent,
 			radius: 6,
 			cursor: "pointer",
@@ -1745,7 +2053,7 @@ function Footer() {
 		padding: [5, 6],
 		hover: { background: K.hover },
 		pressed: { background: K.press },
-		onClick: () => $metrix.openURL(url)
+		onClick: openDashboard
 	}, C("Row", {
 		gap: 4,
 		minWidth: 0,
@@ -1789,11 +2097,21 @@ function SitePage() {
 		center: true,
 		radius: 6,
 		background: K.hover
-	}, retryButton()));
+	}, retryButton("chart-retry")));
 	return [
 		C(Header),
-		s.err ? C("Row", {
-			padding: [6, GUT],
+		s.err && dismissedErr.value !== s.err ? C("Column", {
+			shrink: 0,
+			gap: 0,
+			background: K.surface
+		}, C("Row", {
+			minHeight: 40,
+			padding: [
+				5,
+				12,
+				5,
+				GUT
+			],
 			gap: 6,
 			alignItems: "center",
 			fontSize: 12,
@@ -1804,14 +2122,20 @@ function SitePage() {
 			color: K.down
 		}), TX(s.err, {
 			...ellipsis,
+			grow: 1,
 			tooltip: s.err
-		})) : null,
+		}), retryButton("partial-retry"), C(IconButton, {
+			k: "dismiss-error",
+			name: ICON.close,
+			label: tr("Dismiss"),
+			onClick: dismissError
+		})), divider()) : null,
 		C(isWideWindow.value ? "Row" : "Column", {
 			grow: 1,
 			minHeight: 0,
 			fillWidth: true,
 			gap: 0
-		}, summary, isWideWindow.value ? C("Divider", { orientation: "vertical" }) : divider(), C(Breakdown, { s })),
+		}, summary, isWideWindow.value ? vDivider() : divider(), C(Breakdown, { s })),
 		C(Footer)
 	];
 }
@@ -1845,12 +2169,15 @@ function settingSwitch(props) {
 		height: 20,
 		shrink: 0
 	}, C("SwitchBase", {
-		...props,
+		key: props.key,
+		label: props.label,
+		value: props.value,
+		onChange: props.onChange,
 		fill: true,
 		radius: 10,
 		cursor: "pointer",
 		focusRingColor: K.accent,
-		tooltip: props.label,
+		...props.tip ? { tooltip: props.tip } : {},
 		background: props.value ? K.accent : dark.value ? "#686872" : "#868690",
 		hover: { opacity: .86 },
 		pressed: { opacity: .7 }
@@ -1920,7 +2247,11 @@ function SettingsPage() {
 		fontSize: 12,
 		textColor: K.muted,
 		lineHeight: 1.4
-	}), canOpenSettings.value ? C("Row", { margin: [
+	}), hostInvalid.value ? TX(tr("Host must be an http:// or https:// URL without credentials."), {
+		fontSize: 12,
+		textColor: K.down,
+		lineHeight: 1.35
+	}) : null, canOpenSettings.value ? C("Row", { margin: [
 		8,
 		0,
 		0,
@@ -1978,10 +2309,11 @@ function SettingsPage() {
 		}), settingSwitch({
 			key: "notify-enabled",
 			label: tr("Notify once when live users rise above the threshold"),
+			tip: tr("Notify once when live users rise above the threshold"),
 			value: cfg.value.notifyEnabled,
 			onChange: (value) => patchCfg({ notifyEnabled: value })
 		})),
-		canNotchActivity.value ? C("Row", {
+		!isLinux() && canNotchActivity.value ? C("Row", {
 			gap: 8,
 			alignItems: "center"
 		}, TX(tr("Notch spike alert"), {
@@ -1991,10 +2323,11 @@ function SettingsPage() {
 		}), settingSwitch({
 			key: "notch-spike-enabled",
 			label: tr("Show a Notch activity pill when live users exceed the threshold"),
+			tip: tr("Show a Notch activity pill when live users exceed the threshold"),
 			value: cfg.value.notchSpikeAlert,
 			onChange: (value) => patchCfg({ notchSpikeAlert: value })
 		})) : null,
-		canNotchActivity.value && cfg.value.notchSpikeAlert && canNotchSetState.value ? C("Row", {
+		!isLinux() && canNotchActivity.value && cfg.value.notchSpikeAlert && canNotchSetState.value ? C("Row", {
 			gap: 8,
 			alignItems: "center"
 		}, TX(tr("Auto-expand Notch on spike"), {
@@ -2089,9 +2422,6 @@ function panelTree() {
 				"CmdOrCtrl+4": () => {
 					if (configured()) setRange(3);
 				},
-				"CmdOrCtrl+,": () => {
-					if (configured()) showSettings();
-				},
 				Escape: () => {
 					if (configured()) back();
 				}
@@ -2144,16 +2474,21 @@ function widgetDelta(metric) {
 		color: good ? "success" : "error"
 	});
 }
-var widgetLive = (n) => n !== null && Number.isFinite(n) ? widgetText(`● ${fill(tr("{n} online"), { n: count(n) })}`, {
+var widgetLive = (n, snapshot = "") => n !== null && Number.isFinite(n) ? widgetText(`● ${fill(tr("{n} online"), { n: count(n) })}${snapshot ? ` · ${snapshot}` : ""}`, {
 	fontSize: 11,
 	fontWeight: 500,
 	color: n > 0 ? "success" : "secondary",
+	maxLines: 1
+}) : snapshot ? widgetText(snapshot, {
+	fontSize: 11,
+	color: "secondary",
 	maxLines: 1
 }) : null;
 function widgetTrend(d, height) {
 	if (d.values.length < 2) return widgetNode("Box", { height: height ?? 30 });
 	return widgetNode("Chart", {
 		type: d.chart,
+		label: tr(SPANS[cfg.value.range].hours ? "Users by hour" : "Users by day"),
 		...height ? { height } : {},
 		series: [{
 			color: Math.max(...d.values) > 0 ? K.accent : "secondary",
@@ -2185,7 +2520,8 @@ function widgetData() {
 		live: s.live,
 		ranks: s.pages,
 		rankTitle: tr("Top pages"),
-		rankUnit: tr("Views")
+		rankUnit: tr("Views"),
+		updatedAt: loadedAt.value
 	};
 }
 function widgetSummary(family, d) {
@@ -2198,6 +2534,8 @@ function widgetSummary(family, d) {
 		color: "secondary",
 		maxLines: 1
 	};
+	const snapshot = d.ready ? formatClock(d.updatedAt) : "";
+	const rangeCaption = snapshot ? `${SPANS[cfg.value.range].label} · ${snapshot}` : SPANS[cfg.value.range].label;
 	const heading = widgetNode("Row", {
 		gap: 5,
 		alignItems: "center"
@@ -2209,7 +2547,7 @@ function widgetSummary(family, d) {
 		fontSize: 12,
 		fontWeight: 600,
 		maxLines: 1
-	}), !square && !compact && d.ready && d.title !== PRODUCT ? widgetText(d.title, caption) : null, widgetNode("Spacer"), square || compact || !d.ready ? widgetText(SPANS[cfg.value.range].label, caption) : widgetLive(d.live));
+	}), !square && !compact && d.ready && d.title !== PRODUCT ? widgetText(d.title, caption) : null, widgetNode("Spacer"), square || compact || !d.ready ? widgetText(rangeCaption, caption) : widgetLive(d.live, snapshot));
 	if (!d.ready) return widgetNode("Column", { gap: 0 }, heading, widgetNode("Spacer"), widgetText(d.message, {
 		color: "secondary",
 		textAlign: "center"
@@ -2240,11 +2578,12 @@ function widgetSummary(family, d) {
 		fontSize: large ? 14 : 13,
 		fontWeight: 500,
 		maxLines: 1
-	}), large ? widgetDelta(m) : null)))), large && d.ranks && d.ranks.length > 1 ? [widgetNode("Divider"), widgetRanks(d.rankTitle, d.rankUnit, d.ranks)] : null);
+	}), large ? widgetDelta(m) : null)))), large && d.ranks && d.ranks.length > 0 ? [widgetNode("Divider"), widgetRanks(d.rankTitle, d.rankUnit, d.ranks)] : null);
 }
 var notchText = (text, props) => widgetNode("Text", {
 	fontSize: 12,
 	singleLine: true,
+	textColor: NOTCH_K.text,
 	...props
 }, String(text));
 var notchMark = (size) => widgetNode("Icon", {
@@ -2252,7 +2591,7 @@ var notchMark = (size) => widgetNode("Icon", {
 	width: size,
 	height: size,
 	fontSize: size,
-	textColor: "text"
+	textColor: NOTCH_K.text
 });
 function notchExpanded(d, live) {
 	if (!d.ready) return widgetNode("Column", {
@@ -2260,7 +2599,7 @@ function notchExpanded(d, live) {
 		fillWidth: true,
 		alignItems: "center"
 	}, notchText(d.message, {
-		textColor: K.muted,
+		textColor: NOTCH_K.muted,
 		textAlign: "center",
 		singleLine: false
 	}));
@@ -2271,14 +2610,15 @@ function notchExpanded(d, live) {
 		padding: [10, 14],
 		fillWidth: true
 	}, spike ? widgetNode("ButtonBase", {
+		key: "notch-spike",
 		label: tr("Traffic spike") + " · " + fill(tr("{n} online"), { n: count(spike.live) }),
 		gap: 8,
 		padding: [6, 10],
 		radius: 6,
-		focusRingColor: K.accent,
-		hover: { background: "#ffffff1f" },
-		pressed: { background: "#ffffff33" },
-		background: "#ffffff14",
+		focusRingColor: NOTCH_K.accent,
+		hover: { background: NOTCH_K.pillHover },
+		pressed: { background: NOTCH_K.pillPress },
+		background: NOTCH_K.pillBg,
 		alignItems: "center",
 		fillWidth: true,
 		cursor: "pointer",
@@ -2289,7 +2629,7 @@ function notchExpanded(d, live) {
 	}, notchText(tr("Traffic spike"), {
 		fontSize: 11,
 		fontWeight: 600,
-		textColor: K.up
+		textColor: NOTCH_K.up
 	}), notchText(fill(tr("{n} online"), { n: count(spike.live) }), {
 		fontSize: 12,
 		fontWeight: 600,
@@ -2297,7 +2637,7 @@ function notchExpanded(d, live) {
 		minWidth: 0
 	}), spikeDetail ? notchText(spikeDetail, {
 		fontSize: 11,
-		textColor: K.muted
+		textColor: NOTCH_K.muted
 	}) : null) : null, widgetNode("Row", {
 		gap: 8,
 		alignItems: "center",
@@ -2309,10 +2649,10 @@ function notchExpanded(d, live) {
 		minWidth: 0
 	}), live === null ? null : notchText(fill(tr("{n} online"), { n: count(live) }), {
 		fontSize: 11,
-		textColor: live > 0 ? K.up : K.muted
+		textColor: live > 0 ? NOTCH_K.up : NOTCH_K.muted
 	}), notchText(SPANS[cfg.value.range].label, {
 		fontSize: 11,
-		textColor: K.muted
+		textColor: NOTCH_K.muted
 	})), widgetNode("Grid", {
 		columns: 3,
 		gapX: 12,
@@ -2327,9 +2667,11 @@ function notchExpanded(d, live) {
 		fontFeatures: "tnum"
 	}), notchText(m.label, {
 		fontSize: 11,
-		textColor: K.muted
+		textColor: NOTCH_K.muted
 	})))), d.values && d.values.length > 1 ? widgetNode("Chart", {
 		type: d.chart,
+		label: tr(SPANS[cfg.value.range].hours ? "Users by hour" : "Users by day"),
+		focusRingColor: NOTCH_K.accent,
 		height: 56,
 		fillWidth: true,
 		axes: false,
@@ -2338,7 +2680,7 @@ function notchExpanded(d, live) {
 		appear: false,
 		series: [{
 			name: d.metrics[0].label,
-			color: "#ff9500",
+			color: NOTCH_K.accent,
 			points: d.values.map((y, x) => ({
 				x,
 				y: y || 0
@@ -2348,14 +2690,14 @@ function notchExpanded(d, live) {
 }
 function notchTree(d) {
 	const live = d.live !== null && Number.isFinite(d.live) ? d.live : null;
-	const spike = canNotchActivity.value && activeSpike.value && activeSpike.value.expiresAt > Date.now() ? activeSpike.value : null;
+	const spike = !isLinux() && canNotchActivity.value && activeSpike.value && activeSpike.value.expiresAt > Date.now() ? activeSpike.value : null;
 	return {
 		compact: {
 			leading: notchMark(16),
 			trailing: live === null ? null : notchText(count(live), {
 				fontWeight: 650,
 				fontFeatures: "tnum",
-				textColor: live > 0 ? K.up : "text"
+				textColor: live > 0 ? NOTCH_K.up : NOTCH_K.text
 			})
 		},
 		minimal: notchMark(15),
@@ -2390,7 +2732,8 @@ function trayContentNode(live) {
 		props: {
 			text: label,
 			fontSize: 12,
-			fontWeight: 600
+			fontWeight: 600,
+			fontFeatures: "tnum"
 		},
 		children: []
 	});
@@ -2398,6 +2741,7 @@ function trayContentNode(live) {
 		type: "Chart",
 		props: {
 			type: "area",
+			label: tr("Users in the last 24 hours"),
 			width: 38,
 			height: 16,
 			strokeWidth: 1.5,
@@ -2456,7 +2800,7 @@ function render(env) {
 	return {
 		tray: trayTree(),
 		panel: panelTree(),
-		notch: notchTree(data),
+		...isLinux() ? {} : { notch: notchTree(data) },
 		widget: {
 			small: widgetSummary("small", data),
 			medium: widgetSummary("medium", data),
@@ -2472,7 +2816,13 @@ async function event(name, payload) {
 	}
 	if (name !== "lifecycle") return;
 	if (payload?.type === "start") {
+		startMediaListeners();
 		await Promise.all([initLocale(), initCapabilities()]);
+		return;
+	}
+	if (payload?.type === "stop") {
+		stop();
+		stopMediaListeners();
 		return;
 	}
 	if (payload?.type === "expand" && configured() && stale() && loading.value === 0) launchRefresh();

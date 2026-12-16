@@ -14,9 +14,12 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "Couldn't load stats": "无法加载统计数据",
     Count: "次数",
     Direct: "直接访问",
+    Dismiss: "关闭",
     "Enter a non-negative whole number.": "请输入非负整数。",
     Events: "事件",
     "Events per user": "人均事件",
+    "Host must be an http:// or https:// URL without credentials.":
+      "主机地址必须是 http:// 或 https:// 网址，且不能包含用户名或密码。",
     "Invalid PostHog response.": "PostHog 响应无效。",
     "Live user alerts": "实时用户提醒",
     "Loading PostHog…": "正在加载 PostHog…",
@@ -58,6 +61,9 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     Users: "用户",
     "Users and pageviews by day": "按天统计的用户和页面浏览量",
     "Users and pageviews by hour": "按小时统计的用户和页面浏览量",
+    "Users by day": "按天统计的用户",
+    "Users by hour": "按小时统计的用户",
+    "Users in the last 24 hours": "过去 24 小时的用户",
     Views: "浏览量",
     "Views per session": "每次会话浏览量",
     "down {p}": "下降 {p}",
@@ -80,9 +86,12 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "Couldn't load stats": "無法載入統計資料",
     Count: "次數",
     Direct: "直接造訪",
+    Dismiss: "關閉",
     "Enter a non-negative whole number.": "請輸入非負整數。",
     Events: "事件",
     "Events per user": "每位使用者事件數",
+    "Host must be an http:// or https:// URL without credentials.":
+      "主機位址必須是 http:// 或 https:// 網址，且不能包含使用者名稱或密碼。",
     "Invalid PostHog response.": "PostHog 回應無效。",
     "Live user alerts": "即時使用者提醒",
     "Loading PostHog…": "正在載入 PostHog…",
@@ -124,6 +133,9 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     Users: "使用者",
     "Users and pageviews by day": "按天統計的使用者和頁面瀏覽量",
     "Users and pageviews by hour": "按小時統計的使用者和頁面瀏覽量",
+    "Users by day": "按天統計的使用者",
+    "Users by hour": "按小時統計的使用者",
+    "Users in the last 24 hours": "過去 24 小時的使用者",
     Views: "瀏覽量",
     "Views per session": "每個工作階段瀏覽量",
     "down {p}": "下降 {p}",
@@ -147,9 +159,12 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "Couldn't load stats": "統計を読み込めません",
     Count: "回数",
     Direct: "直接",
+    Dismiss: "閉じる",
     "Enter a non-negative whole number.": "0 以上の整数を入力してください。",
     Events: "イベント",
     "Events per user": "ユーザーあたりのイベント",
+    "Host must be an http:// or https:// URL without credentials.":
+      "ホストは認証情報を含まない http:// または https:// の URL にしてください。",
     "Invalid PostHog response.": "PostHog の応答が無効です。",
     "Live user alerts": "リアルタイムユーザーの通知",
     "Loading PostHog…": "PostHog を読み込み中…",
@@ -195,6 +210,9 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     Users: "ユーザー",
     "Users and pageviews by day": "日ごとのユーザーとページビュー",
     "Users and pageviews by hour": "時間ごとのユーザーとページビュー",
+    "Users by day": "日ごとのユーザー",
+    "Users by hour": "時間ごとのユーザー",
+    "Users in the last 24 hours": "過去 24 時間のユーザー",
     Views: "表示回数",
     "Views per session": "セッションあたりの表示回数",
     "down {p}": "{p} 減少",
@@ -218,9 +236,12 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "Couldn't load stats": "통계를 불러올 수 없습니다",
     Count: "횟수",
     Direct: "직접",
+    Dismiss: "닫기",
     "Enter a non-negative whole number.": "0 이상의 정수를 입력하세요.",
     Events: "이벤트",
     "Events per user": "사용자당 이벤트",
+    "Host must be an http:// or https:// URL without credentials.":
+      "호스트는 자격 증명이 없는 http:// 또는 https:// URL이어야 합니다.",
     "Invalid PostHog response.": "PostHog 응답이 올바르지 않습니다.",
     "Live user alerts": "실시간 사용자 알림",
     "Loading PostHog…": "PostHog를 불러오는 중…",
@@ -266,6 +287,9 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     Users: "사용자",
     "Users and pageviews by day": "일별 사용자 및 페이지뷰",
     "Users and pageviews by hour": "시간별 사용자 및 페이지뷰",
+    "Users by day": "일별 사용자",
+    "Users by hour": "시간별 사용자",
+    "Users in the last 24 hours": "최근 24시간 사용자",
     Views: "조회수",
     "Views per session": "세션당 조회수",
     "down {p}": "{p} 감소",
@@ -307,9 +331,15 @@ export const currentLocale = signal<Locale>(detectLanguage());
 
 export async function initLocale(): Promise<void> {
   let next: Locale | null = null;
-  if (typeof $metrix !== "undefined" && (await $metrix.caniuse?.("app.locale"))) {
-    const raw = await $metrix.system?.("app.locale");
-    if (raw) next = matchLocale(raw) ?? "en";
+  if (typeof $metrix !== "undefined") {
+    try {
+      if (await $metrix.caniuse?.("app.locale")) {
+        const raw = await $metrix.system?.("app.locale");
+        if (raw) next = matchLocale(raw) ?? "en";
+      }
+    } catch {
+      // Fall back to navigator languages when host locale APIs fail.
+    }
   }
   if (!next) next = detectLanguage();
   if (next !== currentLocale.value) {

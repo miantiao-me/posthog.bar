@@ -10,16 +10,16 @@ Track [PostHog](https://posthog.com/) product analytics, live active users, even
 
 ## What You Can Do
 
-- **Keep live users in your menu bar and notch**: See users active in the last 5 minutes at a glance, expand the notch for headline metrics and trend bars, or open the panel and refresh from the tray menu.
-- **Inspect product metrics and trends**: Switch across `24H`, `7D`, `30D`, and `90D` (`Cmd/Ctrl+1`–`4`), compare Users, Sessions, Pageviews, Events, Views per session, and Events per user against the previous period, and browse timezone-aligned hourly or daily charts alongside top Events, Pages, and Referrers.
-- **Get quiet live traffic alerts**: Enable live user alerts in the panel settings (`Cmd/Ctrl+,`) to receive a silent notification once when active users rise above your threshold, and click the notification to jump straight to your stats.
-- **Pin desktop widgets**: Add small, medium, or large widgets on macOS, Windows, or Linux that reuse the panel's period, live user count, metrics, chart, and top pages.
+- **Keep live users and a 24h sparkline in your menu bar**: View users active in the last 5 minutes alongside an optional 24-hour user sparkline right in the menu bar (switch between **Count + 24h sparkline** and **Count only** in panel settings), or open the panel and refresh from the tray menu.
+- **Inspect product metrics and trends**: Switch across `24H`, `7D`, `30D`, and `90D` (`Cmd/Ctrl+1`–`4`, `Cmd/Ctrl+R` to refresh), compare Users, Sessions, Pageviews, Events, Views per session, and Events per user against the previous period, and browse timezone-aligned hourly or daily charts alongside top Events, Pages, and Referrers. Open as a wide window or fullscreen for a two-column layout.
+- **Get quiet live traffic alerts and Notch spike pills**: Set a live user threshold in panel settings to receive a silent desktop notification once when active users rise above it, show a Notch spike activity pill on macOS and Windows, and optionally auto-expand the Notch when a spike arrives. Click the notification or spike banner to jump straight to your stats.
+- **Pin desktop widgets**: Add small, medium, or large widgets on macOS, Windows, or Linux that show snapshot summaries of your selected period, live user count, metrics, trend chart, and top pages.
 
 ## Install & Connect
 
-1. Requires **Metrix.Bar 0.4.1+**. Download [posthog.bar](dist/posthog.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
+1. Requires **Metrix.Bar 0.4.7+**. Download [posthog.bar](dist/posthog.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
 2. Open the dashboard settings in Metrix.Bar and enter:
-   - **Host**: `https://us.posthog.com`, `https://eu.posthog.com`, or your self-hosted PostHog URL.
+   - **Host**: `https://us.posthog.com`, `https://eu.posthog.com`, or your self-hosted `http://` / `https://` PostHog URL.
    - **Project ID**: Your numeric ID from Project Settings → [Variables](https://us.posthog.com/settings/project#variables).
    - **Personal API Key**: A personal API key with `query` read permission from [User Settings → Personal API keys](https://us.posthog.com/settings/user-api-keys) (stored securely in your OS Keychain).
 
@@ -34,9 +34,9 @@ Track [PostHog](https://posthog.com/) product analytics, live active users, even
 ## Privacy & Permissions
 
 - **API key stays local**: Your personal API key is kept in your OS Keychain, sent only to your configured **Host**, and redacted from server error messages.
-- **Network access**: Connects only to your configured **Host**.
+- **Network access**: Connects only to your configured **Host** (for PostHog HogQL queries) and `https://esm.sh` (to load pinned open-source runtime UI libraries).
 - **Notifications**: Sends optional silent desktop notifications only when you enable live user alerts and active users rise above your threshold.
-- **Local preferences**: Remembers your selected time range and alert threshold locally on your device.
+- **Local preferences**: Remembers your selected time range, menu bar style, Notch spike preferences, and alert threshold locally on your device.
 
 ## License
 

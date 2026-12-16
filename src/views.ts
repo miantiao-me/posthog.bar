@@ -1,7 +1,7 @@
 import { computed, signal } from "@preact/signals";
 import { h } from "preact";
 import { C, renderRootChildren, type TreeNode } from "./bridge.ts";
-import { change, count, formatReferrer, percent, SPANS } from "./format.ts";
+import { change, count, formatClock, formatReferrer, percent, SPANS } from "./format.ts";
 import { fill, tr } from "./i18n.ts";
 import { BRAND, ICON } from "./icons.ts";
 import {
@@ -16,11 +16,17 @@ import {
   cfg,
   configured,
   dashboardURL,
+  dismissedErr,
+  dismissError,
+  hostInvalid,
+  isLinux,
   isWideWindow,
   launchRefresh,
+  loadedAt,
   loading,
   notifyDraft,
   notifyError,
+  openDashboard,
   openHostSettings,
   page,
   patchCfg,
@@ -34,19 +40,51 @@ import {
   type SiteState,
 } from "./state.ts";
 
-const appearance = (
-  globalThis as {
-    matchMedia?: (query: string) => {
-      matches: boolean;
-      addEventListener?: (type: "change", handler: () => void) => void;
-    };
-  }
-).matchMedia?.("(prefers-color-scheme: dark)");
+interface MediaQuery {
+  matches: boolean;
+  addEventListener?: (type: "change", handler: () => void) => void;
+  removeEventListener?: (type: "change", handler: () => void) => void;
+}
+
+const matchMediaFn = (globalThis as { matchMedia?: (query: string) => MediaQuery }).matchMedia;
+const appearance = matchMediaFn?.("(prefers-color-scheme: dark)");
+const motionQuery = matchMediaFn?.("(prefers-reduced-motion: reduce)");
 const dark = signal(Boolean(appearance?.matches));
-appearance?.addEventListener?.("change", () => {
+const reducedMotion = signal(Boolean(motionQuery?.matches));
+
+let mediaListening = false;
+const onAppearanceChange = (): void => {
+  if (!appearance) return;
   dark.value = appearance.matches;
-  $metrix.invalidate();
-});
+  if (typeof $metrix !== "undefined") $metrix.invalidate();
+};
+const onMotionChange = (): void => {
+  if (!motionQuery) return;
+  reducedMotion.value = motionQuery.matches;
+  if (typeof $metrix !== "undefined") $metrix.invalidate();
+};
+
+export function startMediaListeners(): void {
+  if (mediaListening) return;
+  mediaListening = true;
+  if (appearance) {
+    dark.value = appearance.matches;
+    appearance.addEventListener?.("change", onAppearanceChange);
+  }
+  if (motionQuery) {
+    reducedMotion.value = motionQuery.matches;
+    motionQuery.addEventListener?.("change", onMotionChange);
+  }
+}
+
+export function stopMediaListeners(): void {
+  if (!mediaListening) return;
+  mediaListening = false;
+  appearance?.removeEventListener?.("change", onAppearanceChange);
+  motionQuery?.removeEventListener?.("change", onMotionChange);
+}
+
+startMediaListeners();
 
 const K = {
   get canvas() {
@@ -84,7 +122,19 @@ const K = {
   },
 } as const;
 
+// The notch surface is always black; isolate it from light-mode tokens.
+const NOTCH_K = {
+  text: "#f4f4f5",
+  muted: "#a1a1aa",
+  up: "#62d7ad",
+  accent: "#ff9500",
+  pillBg: "#ffffff14",
+  pillHover: "#ffffff1f",
+  pillPress: "#ffffff33",
+} as const;
+
 const divider = () => C("Box", { height: 1, shrink: 0, background: K.line, fillWidth: true });
+const vDivider = () => C("Box", { width: 1, shrink: 0, background: K.line, fillHeight: true });
 const digits = { fontFeatures: "tnum", singleLine: true };
 const ellipsis = { singleLine: true, minWidth: 0, shrink: 1 };
 const PRODUCT = "PostHog";
@@ -139,7 +189,8 @@ interface IconButtonProps {
 }
 
 function IconButton(props: IconButtonProps) {
-  const icon = props.busy
+  const spin = Boolean(props.busy) && !reducedMotion.value;
+  const icon = spin
     ? C("Icon", {
         name: props.name,
         fontSize: 15,
@@ -212,7 +263,7 @@ function TextButton(props: TextButtonProps) {
       key: props.k,
     },
     C(IconEl, { name: props.name, size: 14 }),
-    TX(props.label, { ...ellipsis, tooltip: props.label }),
+    TX(props.label, ellipsis),
   );
 }
 
@@ -446,7 +497,8 @@ function plot() {
     gridStyle: "dashed",
     xTicks: SPANS[cfg.value.range].hours ? 5 : 3,
     yTicks: 3,
-    theme: { gridColor: K.line, appearDuration: 200 },
+    ...(reducedMotion.value ? { appear: false } : {}),
+    theme: { gridColor: K.line, appearDuration: reducedMotion.value ? 0 : 200 },
   };
 }
 
@@ -679,7 +731,7 @@ function Breakdown({ s }: { s: SiteState }) {
                   {
                     key: title,
                     label: title + " · " + String(row.y),
-                    tooltip: title + " · " + String(row.y),
+                    tooltip: expanded ? undefined : title + " · " + String(row.y),
                     focusRingColor: K.accent,
                     radius: 6,
                     cursor: "pointer",
@@ -759,7 +811,7 @@ function Footer() {
               padding: [5, 6],
               hover: { background: K.hover },
               pressed: { background: K.press },
-              onClick: () => $metrix.openURL(url),
+              onClick: openDashboard,
             },
             C(
               "Row",
@@ -804,23 +856,46 @@ function SitePage() {
     }),
     !s.loaded || s.seriesAvailable
       ? C(DetailChart, { s })
-      : C("Box", { height: 148, center: true, radius: 6, background: K.hover }, retryButton()),
+      : C(
+          "Box",
+          { height: 148, center: true, radius: 6, background: K.hover },
+          retryButton("chart-retry"),
+        ),
   );
   return [
     C(Header),
-    s.err
+    s.err && dismissedErr.value !== s.err
       ? C(
-          "Row",
-          { padding: [6, GUT], gap: 6, alignItems: "center", fontSize: 12, textColor: K.muted },
-          C(IconEl, { name: ICON.alert, size: 14, color: K.down }),
-          TX(s.err, { ...ellipsis, tooltip: s.err }),
+          "Column",
+          { shrink: 0, gap: 0, background: K.surface },
+          C(
+            "Row",
+            {
+              minHeight: 40,
+              padding: [5, 12, 5, GUT],
+              gap: 6,
+              alignItems: "center",
+              fontSize: 12,
+              textColor: K.muted,
+            },
+            C(IconEl, { name: ICON.alert, size: 14, color: K.down }),
+            TX(s.err, { ...ellipsis, grow: 1, tooltip: s.err }),
+            retryButton("partial-retry"),
+            C(IconButton, {
+              k: "dismiss-error",
+              name: ICON.close,
+              label: tr("Dismiss"),
+              onClick: dismissError,
+            }),
+          ),
+          divider(),
         )
       : null,
     C(
       isWideWindow.value ? "Row" : "Column",
       { grow: 1, minHeight: 0, fillWidth: true, gap: 0 },
       summary,
-      isWideWindow.value ? C("Divider", { orientation: "vertical" }) : divider(),
+      isWideWindow.value ? vDivider() : divider(),
       C(Breakdown, { s }),
     ),
     C(Footer),
@@ -854,6 +929,7 @@ const section = (title: string, children: ReturnType<typeof C>[]) =>
 function settingSwitch(props: {
   key: string;
   label: string;
+  tip?: string;
   value: boolean;
   onChange: (value: boolean) => void;
 }) {
@@ -862,12 +938,15 @@ function settingSwitch(props: {
     "Box",
     { width: 34, height: 20, shrink: 0 },
     C("SwitchBase", {
-      ...props,
+      key: props.key,
+      label: props.label,
+      value: props.value,
+      onChange: props.onChange,
       fill: true,
       radius: 10,
       cursor: "pointer",
       focusRingColor: K.accent,
-      tooltip: props.label,
+      ...(props.tip ? { tooltip: props.tip } : {}),
       background: props.value ? K.accent : dark.value ? "#686872" : "#868690",
       hover: { opacity: 0.86 },
       pressed: { opacity: 0.7 },
@@ -944,6 +1023,13 @@ function SettingsPage() {
         ),
         { fontSize: 12, textColor: K.muted, lineHeight: 1.4 },
       ),
+      hostInvalid.value
+        ? TX(tr("Host must be an http:// or https:// URL without credentials."), {
+            fontSize: 12,
+            textColor: K.down,
+            lineHeight: 1.35,
+          })
+        : null,
       canOpenSettings.value
         ? C(
             "Row",
@@ -1003,11 +1089,12 @@ function SettingsPage() {
             settingSwitch({
               key: "notify-enabled",
               label: tr("Notify once when live users rise above the threshold"),
+              tip: tr("Notify once when live users rise above the threshold"),
               value: cfg.value.notifyEnabled,
               onChange: (value: boolean) => patchCfg({ notifyEnabled: value }),
             }),
           ),
-          canNotchActivity.value
+          !isLinux() && canNotchActivity.value
             ? C(
                 "Row",
                 { gap: 8, alignItems: "center" },
@@ -1015,12 +1102,16 @@ function SettingsPage() {
                 settingSwitch({
                   key: "notch-spike-enabled",
                   label: tr("Show a Notch activity pill when live users exceed the threshold"),
+                  tip: tr("Show a Notch activity pill when live users exceed the threshold"),
                   value: cfg.value.notchSpikeAlert,
                   onChange: (value: boolean) => patchCfg({ notchSpikeAlert: value }),
                 }),
               )
             : null,
-          canNotchActivity.value && cfg.value.notchSpikeAlert && canNotchSetState.value
+          !isLinux() &&
+          canNotchActivity.value &&
+          cfg.value.notchSpikeAlert &&
+          canNotchSetState.value
             ? C(
                 "Row",
                 { gap: 8, alignItems: "center" },
@@ -1118,9 +1209,6 @@ export function panelTree(): TreeNode {
         "CmdOrCtrl+4": () => {
           if (configured()) setRange(3);
         },
-        "CmdOrCtrl+,": () => {
-          if (configured()) showSettings();
-        },
         Escape: () => {
           if (configured()) back();
         },
@@ -1147,6 +1235,7 @@ export interface WidgetData {
   ranks: RankRow[] | null;
   rankTitle: string;
   rankUnit: string;
+  updatedAt: number;
   label?: string;
 }
 
@@ -1186,20 +1275,26 @@ function widgetDelta(metric: MetricCell): TreeNode {
   });
 }
 
-const widgetLive = (n: number | null): TreeNode | null =>
+const widgetLive = (n: number | null, snapshot = ""): TreeNode | null =>
   n !== null && Number.isFinite(n)
-    ? widgetText(`● ${fill(tr("{n} online"), { n: count(n) })}`, {
-        fontSize: 11,
-        fontWeight: 500,
-        color: n > 0 ? "success" : "secondary",
-        maxLines: 1,
-      })
-    : null;
+    ? widgetText(
+        `● ${fill(tr("{n} online"), { n: count(n) })}${snapshot ? ` · ${snapshot}` : ""}`,
+        {
+          fontSize: 11,
+          fontWeight: 500,
+          color: n > 0 ? "success" : "secondary",
+          maxLines: 1,
+        },
+      )
+    : snapshot
+      ? widgetText(snapshot, { fontSize: 11, color: "secondary", maxLines: 1 })
+      : null;
 
 function widgetTrend(d: WidgetData, height?: number): TreeNode {
   if (d.values.length < 2) return widgetNode("Box", { height: height ?? 30 });
   return widgetNode("Chart", {
     type: d.chart,
+    label: tr(SPANS[cfg.value.range].hours ? "Users by hour" : "Users by day"),
     ...(height ? { height } : {}),
     series: [{ color: Math.max(...d.values) > 0 ? K.accent : "secondary", points: d.values }],
   });
@@ -1245,6 +1340,7 @@ export function widgetData(): WidgetData {
     ranks: s.pages,
     rankTitle: tr("Top pages"),
     rankUnit: tr("Views"),
+    updatedAt: loadedAt.value,
   };
 }
 
@@ -1254,6 +1350,10 @@ export function widgetSummary(family: "small" | "medium" | "large", d: WidgetDat
   const compact = windows && family === "small";
   const large = family === "large";
   const caption = { fontSize: 11, color: "secondary", maxLines: 1 };
+  const snapshot = d.ready ? formatClock(d.updatedAt) : "";
+  const rangeCaption = snapshot
+    ? `${SPANS[cfg.value.range].label} · ${snapshot}`
+    : SPANS[cfg.value.range].label;
   const heading = widgetNode(
     "Row",
     { gap: 5, alignItems: "center" },
@@ -1266,8 +1366,8 @@ export function widgetSummary(family: "small" | "medium" | "large", d: WidgetDat
     !square && !compact && d.ready && d.title !== PRODUCT ? widgetText(d.title, caption) : null,
     widgetNode("Spacer"),
     square || compact || !d.ready
-      ? widgetText(SPANS[cfg.value.range].label, caption)
-      : widgetLive(d.live),
+      ? widgetText(rangeCaption, caption)
+      : widgetLive(d.live, snapshot),
   );
   if (!d.ready)
     return widgetNode(
@@ -1323,24 +1423,34 @@ export function widgetSummary(family: "small" | "medium" | "large", d: WidgetDat
     heading,
     summary,
     metrics,
-    large && d.ranks && d.ranks.length > 1
+    large && d.ranks && d.ranks.length > 0
       ? [widgetNode("Divider"), widgetRanks(d.rankTitle, d.rankUnit, d.ranks)]
       : null,
   );
 }
 
 const notchText = (text: string | number, props?: Record<string, unknown>): TreeNode =>
-  widgetNode("Text", { fontSize: 12, singleLine: true, ...props }, String(text));
+  widgetNode(
+    "Text",
+    { fontSize: 12, singleLine: true, textColor: NOTCH_K.text, ...props },
+    String(text),
+  );
 
 const notchMark = (size: number): TreeNode =>
-  widgetNode("Icon", { svg: BRAND, width: size, height: size, fontSize: size, textColor: "text" });
+  widgetNode("Icon", {
+    svg: BRAND,
+    width: size,
+    height: size,
+    fontSize: size,
+    textColor: NOTCH_K.text,
+  });
 
 function notchExpanded(d: WidgetData, live: number | null): TreeNode {
   if (!d.ready) {
     return widgetNode(
       "Column",
       { padding: [16, 12], fillWidth: true, alignItems: "center" },
-      notchText(d.message, { textColor: K.muted, textAlign: "center", singleLine: false }),
+      notchText(d.message, { textColor: NOTCH_K.muted, textAlign: "center", singleLine: false }),
     );
   }
   const spike =
@@ -1353,14 +1463,15 @@ function notchExpanded(d: WidgetData, live: number | null): TreeNode {
       ? widgetNode(
           "ButtonBase",
           {
+            key: "notch-spike",
             label: tr("Traffic spike") + " · " + fill(tr("{n} online"), { n: count(spike.live) }),
             gap: 8,
             padding: [6, 10],
             radius: 6,
-            focusRingColor: K.accent,
-            hover: { background: "#ffffff1f" },
-            pressed: { background: "#ffffff33" },
-            background: "#ffffff14",
+            focusRingColor: NOTCH_K.accent,
+            hover: { background: NOTCH_K.pillHover },
+            pressed: { background: NOTCH_K.pillPress },
+            background: NOTCH_K.pillBg,
             alignItems: "center",
             fillWidth: true,
             cursor: "pointer",
@@ -1369,14 +1480,14 @@ function notchExpanded(d: WidgetData, live: number | null): TreeNode {
               void $metrix.panel?.open().catch(() => {});
             },
           },
-          notchText(tr("Traffic spike"), { fontSize: 11, fontWeight: 600, textColor: K.up }),
+          notchText(tr("Traffic spike"), { fontSize: 11, fontWeight: 600, textColor: NOTCH_K.up }),
           notchText(fill(tr("{n} online"), { n: count(spike.live) }), {
             fontSize: 12,
             fontWeight: 600,
             grow: 1,
             minWidth: 0,
           }),
-          spikeDetail ? notchText(spikeDetail, { fontSize: 11, textColor: K.muted }) : null,
+          spikeDetail ? notchText(spikeDetail, { fontSize: 11, textColor: NOTCH_K.muted }) : null,
         )
       : null,
     widgetNode(
@@ -1387,9 +1498,9 @@ function notchExpanded(d: WidgetData, live: number | null): TreeNode {
         ? null
         : notchText(fill(tr("{n} online"), { n: count(live) }), {
             fontSize: 11,
-            textColor: live > 0 ? K.up : K.muted,
+            textColor: live > 0 ? NOTCH_K.up : NOTCH_K.muted,
           }),
-      notchText(SPANS[cfg.value.range].label, { fontSize: 11, textColor: K.muted }),
+      notchText(SPANS[cfg.value.range].label, { fontSize: 11, textColor: NOTCH_K.muted }),
     ),
     widgetNode(
       "Grid",
@@ -1401,13 +1512,15 @@ function notchExpanded(d: WidgetData, live: number | null): TreeNode {
             "Column",
             { gap: 1, minWidth: 0 },
             notchText(m.value, { fontSize: 17, fontWeight: 650, fontFeatures: "tnum" }),
-            notchText(m.label, { fontSize: 11, textColor: K.muted }),
+            notchText(m.label, { fontSize: 11, textColor: NOTCH_K.muted }),
           ),
         ),
     ),
     d.values && d.values.length > 1
       ? widgetNode("Chart", {
           type: d.chart,
+          label: tr(SPANS[cfg.value.range].hours ? "Users by hour" : "Users by day"),
+          focusRingColor: NOTCH_K.accent,
           height: 56,
           fillWidth: true,
           axes: false,
@@ -1417,7 +1530,7 @@ function notchExpanded(d: WidgetData, live: number | null): TreeNode {
           series: [
             {
               name: d.metrics[0].label,
-              color: "#ff9500",
+              color: NOTCH_K.accent,
               points: d.values.map((y, x) => ({ x, y: y || 0 })),
             },
           ],
@@ -1429,7 +1542,10 @@ function notchExpanded(d: WidgetData, live: number | null): TreeNode {
 export function notchTree(d: WidgetData) {
   const live = d.live !== null && Number.isFinite(d.live) ? d.live : null;
   const spike =
-    canNotchActivity.value && activeSpike.value && activeSpike.value.expiresAt > Date.now()
+    !isLinux() &&
+    canNotchActivity.value &&
+    activeSpike.value &&
+    activeSpike.value.expiresAt > Date.now()
       ? activeSpike.value
       : null;
   return {
@@ -1441,7 +1557,7 @@ export function notchTree(d: WidgetData) {
           : notchText(count(live), {
               fontWeight: 650,
               fontFeatures: "tnum",
-              textColor: live > 0 ? K.up : "text",
+              textColor: live > 0 ? NOTCH_K.up : NOTCH_K.text,
             }),
     },
     minimal: notchMark(15),
@@ -1468,7 +1584,7 @@ function trayContentNode(live: number): TreeNode | undefined {
   }
   children.push({
     type: "Text",
-    props: { text: label, fontSize: 12, fontWeight: 600 },
+    props: { text: label, fontSize: 12, fontWeight: 600, fontFeatures: "tnum" },
     children: [],
   });
   if (showChart) {
@@ -1476,6 +1592,7 @@ function trayContentNode(live: number): TreeNode | undefined {
       type: "Chart",
       props: {
         type: "area",
+        label: tr("Users in the last 24 hours"),
         width: 38,
         height: 16,
         strokeWidth: 1.5,

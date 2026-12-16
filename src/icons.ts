@@ -13,4 +13,5 @@ export const ICON = {
   page: "ri:file-text-line",
   source: "ri:links-line",
   zap: "ri:flashlight-line",
+  close: "ri:close-line",
 } as const;
